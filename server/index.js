@@ -15,22 +15,24 @@
 // =====FILE COMMENT ENDS======
 
 import express from 'express';
-import mongoose from 'mongoose';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import { authRoutes } from './routes/index';
+import { authRoutes } from './routes/index.js';
+import { createClient } from '@supabase/supabase-js';
 
 dotenv.config();
 
 const app = express();
-
 app.use(cors());
 app.use(express.json());
 
-app.use('/api/auth', authRoutes);
-// app.use('/api/jobs', jobRoutes); // Add later
-// app.use('/api/applications', applicationRoutes); // Add later
+// Create Supabase client and optionally make it available globally
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+app.set('supabase', supabase);
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => app.listen(process.env.PORT || 5000, () => console.log("Server running on port 5000")))
-  .catch(err => console.error(err));
+// Mount routes
+app.use('/api/auth', authRoutes);
+
+app.listen(process.env.PORT || 5000, () =>
+  console.log(`Server running on port ${process.env.PORT || 5000}`)
+);
