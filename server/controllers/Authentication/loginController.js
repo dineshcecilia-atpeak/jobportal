@@ -12,22 +12,35 @@
 // 10. Current version description: Extracted login logic from route to controller function for modularity.
 // =====FILE COMMENT ENDS======
 
-import User from '../models/User';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import dotenv from 'dotenv';
+import { createClient } from '@supabase/supabase-js';
+
+dotenv.config();
+
+// Initialize Supabase
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
 async function loginUser(req, res) {
   const { email, password } = req.body;
 
   try {
-    const user = await User.findOne({ email });
-    if (!user) return res.status(401).json({ message: 'Invalid email or password' });
+    const { data: user, error } = await supabase
+      .from('users')
+      .select('id, email, password, role') 
+      .eq('email', email)
+      .single();
+
+    if (error || !user)
+      return res.status(401).json({ message: 'Invalid email or password' });
 
     const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) return res.status(401).json({ message: 'Invalid email or password' });
+    if (!isMatch)
+      return res.status(401).json({ message: 'Invalid email or password' });
 
     const token = jwt.sign(
-      { id: user._id, role: user.role },
+      { id: user.id, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: '1d' }
     );
@@ -39,7 +52,8 @@ async function loginUser(req, res) {
         role: user.role,
       },
     });
-  } catch (error) {
+  } catch (err) {
+    console.error('Login error:', err.message);
     res.status(500).json({ message: 'Server error' });
   }
 }
