@@ -1,5 +1,5 @@
 import React from 'react';
-import HomeNavbar from '../components/HomeNavbar.tsx';
+
 import Navbar from '../components/Navbar.tsx';
 
 import InfoSection from '../components/InfoSection.tsx';
@@ -12,7 +12,7 @@ import HeroSection from '../components/HeroSection.tsx';
 const LandingPage: React.FC = () => {
   return (
     <div>
-    <HomeNavbar />
+    <Navbar />
     <HeroSection/>
     <HowItWorks />
     <InfoSection />
