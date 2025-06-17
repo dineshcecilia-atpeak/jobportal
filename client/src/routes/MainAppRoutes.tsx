@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import LandingPage from '../pages/LandingPage';
 import CandidateHome from '../pages/CandidateHome'; // adjust path as needed
+import CompanyProfilePage from '../pages/CompanyProfilePage'; // adjust path as needed
 
 const MainAppRoutes: React.FC = () => {
 
@@ -10,6 +11,7 @@ const MainAppRoutes: React.FC = () => {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/candidate/home" element={<CandidateHome />} />
+        <Route path="/company/profile" element={<CompanyProfilePage />} />
       </Routes>
     </Router>
   );

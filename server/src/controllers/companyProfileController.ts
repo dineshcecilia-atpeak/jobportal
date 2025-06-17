@@ -1,0 +1,72 @@
+import { Request, Response } from "express";
+import * as profileService from "../services/companyProfileService";
+
+export const getProfiles = async (_req: Request, res: Response) => {
+  try {
+    const profiles = await profileService.getProfiles();
+    res.status(200).json(profiles);
+  } catch (err) {
+    console.error("Error fetching profiles:", err);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+export const getProfileById = async (req: Request, res: Response) => {
+  try {
+    const companyId = parseInt(req.params.id);
+    const profile = await profileService.getProfileById(companyId);
+    if (!profile) {
+      return res.status(404).json({ message: "Profile not found" });
+    }
+    return res.status(200).json(profile);
+  } catch (err) {
+    console.error("Error fetching profile by ID:", err);
+    return res.status(500).json({ message: "Internal Server Error" });
+  }
+  
+};
+
+
+export const createProfile = async (req: Request, res: Response) => {
+  try {
+    const newProfile = await profileService.createProfile(req.body);
+    res.status(201).json(newProfile);
+  } catch (err) {
+    console.error("Error creating profile:", err);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+export const updateProfile = async (req: Request, res: Response) => {
+  try {
+    const companyId = parseInt(req.params.id);
+    const updated = await profileService.updateProfile(companyId, req.body);
+    if (!updated) return res.status(404).json({ message: "Profile not found" });
+    res.status(200).json(updated);
+  } catch (err) {
+    console.error("Error updating profile:", err);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+export const deleteProfile = async (req: Request, res: Response) => {
+  try {
+    const companyId = parseInt(req.params.id);
+    const deleted = await profileService.deleteProfile(companyId);
+    if (!deleted) return res.status(404).json({ message: "Profile not found" });
+    res.status(204).send();
+  } catch (err) {
+    console.error("Error deleting profile:", err);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+export const searchProfiles = async (req: Request, res: Response) => {
+  try {
+    const term = req.query.q as string;
+    const results = await profileService.searchProfiles(term);
+    res.status(200).json(results);
+  } catch (err) {
+    console.error("Error searching profiles:", err);
+    res.status(500).json({ message: "Internal Server Error" });
+  }
+};
