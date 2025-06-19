@@ -39,14 +39,26 @@ export const createProfile = async (req: Request, res: Response) => {
 export const updateProfile = async (req: Request, res: Response) => {
   try {
     const companyId = parseInt(req.params.id);
+    console.log("Update Payload:", req.body); 
+
+    const { industry_type } = req.body;
+
+    if (industry_type && !Array.isArray(industry_type)) {
+      return res.status(400).json({ error: "industry_type must be an array" });
+    }
+
     const updated = await profileService.updateProfile(companyId, req.body);
     if (!updated) return res.status(404).json({ message: "Profile not found" });
+
     res.status(200).json(updated);
   } catch (err) {
     console.error("Error updating profile:", err);
     res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
+
+
 
 export const deleteProfile = async (req: Request, res: Response) => {
   try {

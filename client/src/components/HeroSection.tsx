@@ -1,4 +1,4 @@
-import  { useEffect } from "react";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FaPlay } from "react-icons/fa";
@@ -17,13 +17,13 @@ const logos = [
 ];
 const HeroSection = () => {
   useEffect(() => {
-    AOS.init({ duration: 1000, once: false,mirror: true, });
+    AOS.init({ duration: 1000, once: false, mirror: true, });
   }, []);
 
   return (
     <section
       className="relative text-center px-4 min-h-[85vh] bg-white overflow-hidden flex flex-col pt-32"
-      data-aos="fade-down" 
+      data-aos="fade-down"
     >
       {/* Badge */}
       <Badge
@@ -62,14 +62,15 @@ const HeroSection = () => {
       >
         <Button
           variant="outline"
-          className="flex items-center justify-center gap-2 text-black border-gray-300 hover:bg-gray-100 w-full sm:w-auto"
+          className="flex items-center justify-center gap-2 !bg-[#0097b2] !text-white hover:!bg-[#007d94] w-full sm:w-auto"
         >
-          <span className="bg-gray-200 p-2 rounded-full text-[#0097b2]">
+          <span className="bg-white p-2 rounded-full text-[#0097b2]">
             <FaPlay />
           </span>
           How It Works?
         </Button>
       </div>
+
 
       {/* Floating logos (animation) */}
       {logos.map((logo, idx) => (

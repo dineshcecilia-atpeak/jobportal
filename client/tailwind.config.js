@@ -25,7 +25,10 @@ module.exports = {
   			foreground: 'hsl(var(--foreground))',
   			primary: {
   				DEFAULT: 'hsl(var(--primary))',
-  				foreground: 'hsl(var(--primary-foreground))'
+  				foreground: 'hsl(var(--primary-foreground))',
+			primary: '#e09040',
+			secondary: '#0097b2',
+			success: '#079669',
   			},
   			fontFamily: {
   				condensed: [

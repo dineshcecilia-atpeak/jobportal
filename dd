@@ -1,0 +1,500 @@
+
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { Country, State, City, type IState, type ICity } from "country-state-city";
+import { Button } from "@/components/ui/button";
+import { FiLink } from "react-icons/fi";
+
+
+interface CompanyProfile {
+  company_id: number;
+  company_name: string;
+  industry_type: string[];
+  total_employees: number;
+  recurring_revenue: number;
+  profile_pic: string;
+  website: string;
+  company_description: string;
+  city: string;
+  state: string;
+  country: string;
+  address: string;
+  created_at: string;
+  updated_at: string;
+}
+
+const industryOptions = [
+  "Information Technology (IT)",
+  "Software Development",
+  "Artificial Intelligence / Machine Learning",
+  "Telecommunications",
+  "Finance / FinTech",
+  "Banking & Insurance",
+  "Healthcare",
+  "Pharmaceuticals",
+  "E-commerce",
+  "Retail / Consumer Goods",
+  "Manufacturing",
+  "Automotive",
+  "Aerospace & Defense",
+  "Construction / Real Estate",
+  "Education / EdTech",
+  "Media & Entertainment",
+  "Travel & Hospitality",
+  "Logistics & Supply Chain",
+  "Agriculture / AgriTech",
+  "Renewable Energy / Environment",
+  "Legal Services",
+  "Consulting & Business Services",
+  "Non-Profit / NGO",
+  "Cybersecurity",
+  "Blockchain / Web3"
+];
+
+const CompanyProfile: React.FC = () => {
+  const [profile, setProfile] = useState<CompanyProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [editMode, setEditMode] = useState(false);
+  const [formData, setFormData] = useState<Partial<CompanyProfile>>({});
+
+  const [countries] = useState(Country.getAllCountries());
+  const [states, setStates] = useState<IState[]>([]);
+  const [cities, setCities] = useState<ICity[]>([]);
+
+  const companyId = 1;
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const response = await axios.get<CompanyProfile>(
+          `http://localhost:3000/api/profiles/${companyId}`
+        );
+        const data = response.data;
+        data.industry_type = Array.isArray(data.industry_type)
+          ? data.industry_type
+          : [data.industry_type];
+        setProfile(data);
+        setFormData(data);
+
+        const selectedCountry = Country.getAllCountries().find(c => c.name === data.country);
+        if (selectedCountry) {
+          const states = State.getStatesOfCountry(selectedCountry.isoCode);
+          setStates(states as never );
+          const selectedState = states.find((s) => s.name === data.state);
+          if (selectedState) {
+            const cities = City.getCitiesOfState(selectedCountry.isoCode, selectedState.isoCode);
+            setCities(cities as never );
+          }
+        }
+      } catch {
+        setError("Failed to load profile.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProfile();
+  }, [companyId]);
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  // const handleIndustryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  //   const selected = Array.from(e.target.selectedOptions).map(opt => opt.value);
+  //   setFormData((prev) => ({ ...prev, industry_type: selected }));
+  // };
+
+  const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const countryName = e.target.value;
+    const selectedCountry = countries.find(c => c.name === countryName);
+    if (!selectedCountry) return;
+
+    const newStates = State.getStatesOfCountry(selectedCountry.isoCode);
+    setStates(newStates as never );
+    setCities([]);
+    setFormData((prev) => ({
+      ...prev,
+      country: countryName,
+      state: "",
+      city: ""
+    }));
+  };
+
+  const handleStateChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const stateName = e.target.value;
+    const selectedCountry = countries.find(c => c.name === formData.country);
+    const selectedState = states.find((s) => s.name === stateName);
+    if (!selectedCountry || !selectedState) return;
+
+    const newCities = City.getCitiesOfState(selectedCountry.isoCode, selectedState.isoCode);
+    setCities(newCities );
+    setFormData((prev) => ({
+      ...prev,
+      state: stateName,
+      city: ""
+    }));
+  };
+
+  const handleCityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setFormData((prev) => ({ ...prev, city: e.target.value }));
+  };
+
+  const handleSubmit = async () => {
+    try {
+      // Ensure industry_type is an array
+      const payload = {
+        ...formData,
+        industry_type: Array.isArray(formData.industry_type)
+          ? formData.industry_type
+          : (formData.industry_type || "").split(",").map(s => s.trim())
+      };
+
+      await axios.put(`http://localhost:3000/api/profiles/${companyId}`, payload);
+      alert("Profile updated!");
+      setEditMode(false);
+    } catch (err) {
+      console.error("Update error:", err);
+      alert("Update failed. Check console for details.");
+    }
+  };
+
+
+  if (loading) return <div className="text-center mt-10">Loading profile...</div>;
+  if (error) return <div className="text-red-500 text-center mt-10">{error}</div>;
+  if (!profile) return <div className="text-center mt-10">No profile found.</div>;
+
+  
+  
+
+    return (
+      <div className="max-w-6xl mx-auto mt-10 p-6 rounded-lg shadow-lg" style={{ backgroundColor: '#faf5ef' }}>
+        {editMode ? (
+          <div className="space-y-6">
+            {/* Heading and Save Button */}
+            <div className="flex justify-between items-center">
+              <h2 className="text-3xl font-bold text-gray-800">Edit</h2>
+              <button
+                onClick={handleSubmit}
+                className="px-6 py-2.5 rounded-xl text-white font-semibold"
+                style={{ backgroundColor: '#0097b2' }}
+              >
+                Save Changes
+              </button>
+            </div>
+
+            {/* Form Fields */}
+            <div className="flex flex-col md:flex-row gap-6">
+              <div className="w-full">
+                <label className="font-semibold">Company Name</label>
+                <input
+                  name="company_name"
+                  value={formData.company_name || ""}
+                  onChange={handleChange}
+                  className="w-full p-2 border rounded mt-1"
+                />
+              </div>
+              <div className="w-full">
+                <label className="font-semibold">Total Employees</label>
+                <input
+                  type="number"
+                  name="total_employees"
+                  value={formData.total_employees || ""}
+                  onChange={handleChange}
+                  className="w-full p-2 border rounded mt-1"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="font-semibold">Recurring Revenue</label>
+              <input
+                type="number"
+                name="recurring_revenue"
+                value={formData.recurring_revenue || ""}
+                onChange={handleChange}
+                className="w-full p-2 border rounded mt-1"
+              />
+            </div>
+
+            <div>
+              <label className="font-semibold">Industry Type (add multiple)</label>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {formData.industry_type?.length === 0 && (
+                  <span className="text-gray-500 italic">None selected</span>
+                )}
+                {formData.industry_type?.map((industry) => (
+                  <span
+                    key={industry}
+                    className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm flex items-center"
+                  >
+                    {industry}
+                    <button
+                      onClick={() => {
+                        const updated = formData.industry_type?.filter((i) => i !== industry) || [];
+                        setFormData((prev) => ({ ...prev, industry_type: updated }));
+                      }}
+                      className="ml-2 text-blue-500 hover:text-blue-800 font-bold"
+                    >
+
+                    </button>
+                  </span>
+                ))}
+              </div>
+
+              <select
+                className="w-full border p-2 rounded mt-2"
+                value=""
+                onChange={(e) => {
+                  const selected = e.target.value;
+                  if (selected && !formData.industry_type?.includes(selected)) {
+                    setFormData((prev) => ({
+                      ...prev,
+                      industry_type: [...(prev.industry_type || []), selected],
+                    }));
+                  }
+                }}
+              >
+                <option value="" disabled>-- Select Industry --</option>
+                {industryOptions
+                  .filter((opt) => !formData.industry_type?.includes(opt))
+                  .map((industry) => (
+                    <option key={industry} value={industry}>
+                      {industry}
+                    </option>
+                  ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="font-semibold">Website</label>
+              <input
+                name="website"
+                value={formData.website || ""}
+                onChange={handleChange}
+                className="w-full p-2 border rounded mt-1"
+              />
+            </div>
+
+            <div>
+              <label className="font-semibold">Profile Picture URL</label>
+              <input
+                name="profile_pic"
+                value={formData.profile_pic || ""}
+                onChange={handleChange}
+                className="w-full p-2 border rounded mt-1"
+              />
+            </div>
+
+            <div>
+              <label className="font-semibold">Description</label>
+              <textarea
+                name="company_description"
+                value={formData.company_description ?? ""}
+                onChange={handleChange}
+                className="w-full p-2 border rounded mt-1"
+                rows={4}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="font-semibold">Country</label>
+                <select
+                  name="country"
+                  value={formData.country || ""}
+                  onChange={handleCountryChange}
+                  className="w-full p-2 border rounded mt-1"
+                >
+                  <option value="">Select Country</option>
+                  {countries.map((c) => (
+                    <option key={c.isoCode} value={c.name}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="font-semibold">State</label>
+                <select
+                  name="state"
+                  value={formData.state || ""}
+                  onChange={handleStateChange}
+                  className="w-full p-2 border rounded mt-1"
+                >
+                  <option value="">Select State</option>
+                  {states.map((s) => (
+                    <option key={s.isoCode} value={s.name}>{s.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="font-semibold">City</label>
+                <select
+                  name="city"
+                  value={formData.city || ""}
+                  onChange={handleCityChange}
+                  className="w-full p-2 border rounded mt-1"
+                >
+                  <option value="">Select City</option>
+                  {cities.map((c, i) => (
+                    <option key={i} value={c.name}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="font-semibold">Address</label>
+              <input
+                name="address"
+                value={formData.address || ""}
+                onChange={handleChange}
+                className="w-full p-2 border rounded mt-1"
+              />
+            </div>
+
+            {/* Bottom Buttons */}
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => setEditMode(false)}
+                className="px-6 py-2.5 border rounded-xl font-semibold"
+                style={{ backgroundColor: '#e09040', color: 'white' }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSubmit}
+                className="px-6 py-2.5 rounded-xl text-white font-semibold"
+                style={{ backgroundColor: '#0097b2' }}
+              >
+                Save Changes
+              </button>
+            </div>
+          </div>
+
+
+        ) : (
+          // view mode
+
+          <div className="min-h-screen bg-white px-6 md:px-10 py-10">
+            <div className="max-w-[1600px] mx-auto">
+              {/* Header */}
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-center bg-white rounded-2xl shadow-lg p-6 mb-8">
+                <div className="flex items-start gap-5">
+                  <div className="w-20 h-20 bg-gray-300 text-white flex items-center justify-center rounded-full text-3xl font-bold">
+                    {profile.company_name?.charAt(0)}
+                  </div>
+                  <div>
+                    <h1 className="text-4xl font-bold text-gray-800">{profile.company_name}</h1>
+                    <p className="text-base text-gray-500 mt-1">
+                      {profile.city}, {profile.state}, {profile.country}
+                    </p>
+                    <a
+                      href={profile.website}
+                      target="_blank"
+                      className="text-sm text-blue-600 underline hover:text-blue-800"
+                    >
+                      {profile.website}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="flex gap-4 mt-6 md:mt-0">
+                  <Button
+                    onClick={() => setEditMode(true)}
+                    style={{ backgroundColor: "#e09040", color: "#fff" }}
+                    className="hover:!bg-[#cf7f33] font-semibold px-6 py-2.5 rounded-xl"
+                  >
+                    ✏️ Edit Profile
+                  </Button>
+
+                  <Button
+                    style={{ backgroundColor: "#0097b2", color: "#fff" }}
+                    className="hover:!bg-[#007b91] font-semibold px-6 py-2.5 rounded-xl flex items-center gap-2"
+                  >
+                    <FiLink /> Copy Link
+                  </Button>
+                </div>
+              </div>
+
+              {/* Grid */}
+              <div className="grid grid-cols-1 xl:grid-cols-3 gap-10">
+                {/* LEFT Section */}
+                <div className="xl:col-span-2 bg-white rounded-2xl shadow-lg p-8 space-y-8">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 border-b pb-4">
+                    <div>
+                      <p className="text-sm text-gray-500">Recurring Revenue</p>
+                      <p className="text-3xl font-bold text-gray-800">{profile.recurring_revenue} B</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Total Employees</p>
+                      <p className="text-3xl font-bold text-gray-800">{profile.total_employees} K</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h2 className="text-2xl font-semibold text-gray-800 mb-2">About {profile.company_name}</h2>
+                    <p className="text-base text-gray-700 leading-relaxed">{profile.company_description}</p>
+                  </div>
+                </div>
+
+                {/* RIGHT Sidebar */}
+                <div className="bg-white rounded-2xl shadow-lg p-8 space-y-5">
+                  <div>
+                    <h4 className="text-sm text-gray-500">ADDRESS</h4>
+                    <p className="text-base text-gray-800">{profile.address}</p>
+                  </div>
+                  <div>
+                    <h4 className="text-sm text-gray-500">INDUSTRY TYPE</h4>
+                    <p className="text-base text-gray-800">{profile.industry_type?.join(" / ")}</p>
+                  </div>
+                  <div>
+                    <h4 className="text-sm text-gray-500">CITY</h4>
+                    <p className="text-base text-gray-800">{profile.city}</p>
+                  </div>
+                  <div>
+                    <h4 className="text-sm text-gray-500">STATE</h4>
+                    <p className="text-base text-gray-800">{profile.state}</p>
+                  </div>
+                  <div>
+                    <h4 className="text-sm text-gray-500">COUNTRY</h4>
+                    <p className="text-base text-gray-800">{profile.country}</p>
+                  </div>
+
+                  {/* Map */}
+                  <div className="mt-4">
+                    <h4 className="text-sm text-gray-500 mb-1">LOCATION MAP</h4>
+                    <div className="h-56 w-full overflow-hidden rounded-xl border border-gray-300">
+                      <iframe
+                        width="100%"
+                        height="100%"
+                        frameBorder="0"
+                        scrolling="no"
+                        marginHeight={0}
+                        marginWidth={0}
+                        src={`https://www.openstreetmap.org/export/embed.html?bbox=-79.42,43.64,-79.38,43.66&layer=mapnik&marker=43.65,-79.40`}
+                      ></iframe>
+                      <small className="block text-xs text-center mt-1 text-gray-500">
+                        <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">
+                          OpenStreetMap
+                        </a>{" "}
+                        contributors
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        )}
+      </div>
+    );
+  };
+
+export default CompanyProfile;
