@@ -1,10 +1,14 @@
-CREATE DATABASE jobportal ;
+-- Create database
+CREATE DATABASE jobportal;
+
+-- Table: company_login
 CREATE TABLE company_login (
     company_id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL
 );
--- Create ENUM type for industry_type
+
+-- Enum for industry types (if only one is allowed)
 CREATE TYPE industry_type_enum AS ENUM (
   'Information Technology (IT)',
   'Software Development',
@@ -34,20 +38,28 @@ CREATE TYPE industry_type_enum AS ENUM (
   'Other'
 );
 
-
--- Create the company_profile table
+-- Table: company_profile
 CREATE TABLE company_profile (
     company_id INT PRIMARY KEY REFERENCES company_login(company_id),
-    location TEXT,
+    company_name TEXT NOT NULL,
+    industry_type industry_type_enum[], -- ARRAY of enum values
+    total_employees INT,
+    recurring_revenue NUMERIC,
     profile_pic TEXT,
     website TEXT,
     company_description TEXT,
-    industry_type industry_type_enum,
+    address TEXT,
+    city TEXT,
+    state TEXT,
+    country TEXT,
+    achievements TEXT[], -- array of strings
+    linkedin_url TEXT,
+    twitter_url TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create function to auto-update updated_at
+-- Auto-update 'updated_at' on change
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -56,7 +68,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- Attach the trigger to company_profile table
+-- Trigger
 CREATE TRIGGER set_updated_at
 BEFORE UPDATE ON company_profile
 FOR EACH ROW

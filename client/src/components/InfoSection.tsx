@@ -21,11 +21,12 @@ const InfoSection = () => {
                     <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4" data-aos="slide-up"  >
                         Good Life Begins With <br /> A Good Company
                     </h1>
-                    <p className="text-gray 600 mb-6 text-justify" data-aos="slide-up" >
-                        At our company, we believe that success is built on a strong foundation of values, collaboration, and purpose.
-                        We’re not just creating jobs — we’re nurturing careers, building communities, and inspiring people to reach their full potential.
-                        Join us in shaping a future where innovation meets integrity, and every step forward is taken together.
+                    <p className="text-gray-600 mb-6 text-justify" data-aos="slide-up">
+                        At our platform, we believe that remarkable companies deserve remarkable talent.
+                        We're not just facilitating hiring — we're empowering organizations to build meaningful careers, foster innovation, and grow with purpose.
+                        Join us in creating a space where values drive success, connections build communities, and every partnership moves us all forward.
                     </p>
+
                     <div className="flex gap-4" data-aos="slide-up" >
                         <button className="!bg-emerald-600 !text-white px-8 py-3 font-medium hover:!bg-emerald-700 transition">
                             Search Job

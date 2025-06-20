@@ -5,6 +5,7 @@ import { FiLink } from "react-icons/fi";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
+
 interface CompanyProfile {
     company_id: number;
     company_name: string;
@@ -36,7 +37,7 @@ const CompanyProfileView: React.FC<Props> = ({ profile, onEdit }) => {
     }, []);
 
     return (
-        <section className="bg-white min-h-screen w-full py-16 px-4">
+        <section className="bg-white min-h-screen w-full py-6 px-4">
             <div className="max-w-7xl mx-auto space-y-10">
 
                 {/* Header Card */}
@@ -103,9 +104,11 @@ const CompanyProfileView: React.FC<Props> = ({ profile, onEdit }) => {
                     <Card className="lg:col-span-2 p-6 hover:shadow-xl transition duration-300" data-aos="fade-right">
                         <CardContent className="p-0 space-y-4">
                             <h2 className="text-xl font-semibold text-gray-900 border-b pb-2">About the Company</h2>
-                            <p className="text-base text-gray-700 leading-relaxed text-justify">
-                                {profile.company_description}
-                            </p>
+                            <div
+                                className="text-base text-gray-700 leading-relaxed text-justify space-y-4"
+                                dangerouslySetInnerHTML={{ __html: profile.company_description }}
+                            ></div>
+
                         </CardContent>
                     </Card>
 
@@ -160,7 +163,7 @@ const CompanyProfileView: React.FC<Props> = ({ profile, onEdit }) => {
                             )}
 
 
-                         
+
 
                             {/* Social Media */}
                             {(profile.linkedin_url || profile.twitter_url) && (

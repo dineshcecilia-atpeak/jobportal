@@ -1,3 +1,5 @@
+// candiate profile card component
+
 import React from "react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -14,7 +16,7 @@ type ProfileProps = {
   roles?: string[];
 };
 
-const ProfileCard: React.FC<ProfileProps> = ({
+const CandiateProfileCard: React.FC<ProfileProps> = ({
   name,
   title,
   description,
@@ -92,4 +94,4 @@ const ProfileCard: React.FC<ProfileProps> = ({
   );
 };
 
-export default ProfileCard;
+export default CandiateProfileCard;

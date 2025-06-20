@@ -8,7 +8,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { FaSearch } from 'react-icons/fa';
 import logo from '@/assets/logo.png';
-import ProfileCard from '@/components/ui/ProfileCard';
+import CandiateProfileCard from '@/components/ui/CandiateProfileCard';
 import profile from '@/assets/profile.png';
 
 const HomeNavbar: React.FC = () => {
@@ -119,7 +119,7 @@ const HomeNavbar: React.FC = () => {
                             </Avatar>
                         </PopoverTrigger>
                         <PopoverContent side="bottom" align="end" className="p-0 w-auto">
-                            <ProfileCard {...profileData} />
+                            <CandiateProfileCard {...profileData} />
                         </PopoverContent>
                     </Popover>
                 </div>

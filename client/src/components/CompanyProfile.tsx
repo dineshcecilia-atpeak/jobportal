@@ -2,9 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Country, State, City, type IState, type ICity } from "country-state-city";
 import { Button } from "@/components/ui/button";
-import { FiLink } from "react-icons/fi";
 import CompanyProfileView from "@/components/CompanyProfileView";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 interface CompanyProfile {
   company_id: number;
