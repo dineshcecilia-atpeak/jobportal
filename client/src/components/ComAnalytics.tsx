@@ -84,8 +84,12 @@ const ComAnalytics: React.FC = () => {
             <li key={index} className="truncate">• {item}</li>
           ))}
         </ul>
-        <div className="mt-2 text-right">
-          <button className="text-sm text-[#e09040] hover:underline">View More</button>
+        <div className="mt-1">
+          <span
+            className="text-xs text-[#e09040] cursor-pointer hover:text-[#b86d2e] active:text-[#a25923]"
+          >
+            View More
+          </span>
         </div>
       </div>
     );
@@ -99,17 +103,18 @@ const ComAnalytics: React.FC = () => {
     );
   };
 
+
   return (
-   
-<div className="min-h-screen bg-white font-sans flex flex-col overflow-hidden">
 
-<main className="flex-grow container mx-auto px-12 pt-12 pb-0.5">
-      <header className="py-3" data-aos="fade-down">
-        <div className="container mx-auto">
-          <h2 className="text-3xl font-bold text-[#e09040] mb-4 md:mb-0">General Report</h2>
-        </div><br></br>
+    <div className="min-h-screen bg-white font-sans flex flex-col overflow-hidden">
 
-      </header>
+      <main className="flex-grow container mx-auto px-12 pt-12 pb-0.5">
+        <header className="py-3" data-aos="fade-down">
+          <div className="container mx-auto">
+            <h2 className="text-3xl font-bold text-[#e09040] mb-4 md:mb-0">General Report</h2>
+          </div><br></br>
+
+        </header>
         {/* Summary Cards */}
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           {/* Total Applications */}
