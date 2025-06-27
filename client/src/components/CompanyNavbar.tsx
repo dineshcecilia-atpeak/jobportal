@@ -11,7 +11,6 @@ import logo from '@/assets/logo.png';
 import CompanyProfileCard from '@/components/ui/CompanyProfileCard';
 import { Link } from 'react-router-dom';
 
-
 const CompanyNavbar: React.FC = () => {
     const [query, setQuery] = useState('');
     const [profileData, setProfileData] = useState<any>(null);
@@ -33,7 +32,7 @@ const CompanyNavbar: React.FC = () => {
 
     return (
         <div className="bg-white shadow-md z-50 relative">
-            <div className="flex items-center justify-between mx-auto max-w-7xl h-16 px-4 w-full">
+            <div className="flex items-center justify-between mx-auto max-w-7xl h-20 px-4 w-full">
                 {/* Logo */}
                 <div className="flex items-center gap-x-3 flex-shrink-0">
                     <img src={logo} alt="logo" className="h-9 w-9 object-contain" />
@@ -42,16 +41,16 @@ const CompanyNavbar: React.FC = () => {
                     </h2>
                 </div>
 
-                {/* Search */}
-                <div className="flex items-center gap-6">
+                {/* Search Bar */}
+                <div className="flex-1 flex justify-center mx-8">
                     <Popover>
                         <PopoverTrigger asChild>
-                            <div className="flex items-center bg-gray-100 rounded-full px-3 py-1 cursor-pointer hover:ring-2 ring-blue-500 transition">
+                            <div className="flex items-center bg-gray-100 rounded-full px-4 py-2 cursor-pointer hover:ring-2 ring-blue-500 transition w-full max-w-3xl">
                                 <FaSearch className="text-gray-500 text-sm" />
                                 <input
                                     type="text"
                                     placeholder="Search..."
-                                    className="bg-transparent outline-none text-sm px-2 text-gray-600 placeholder:text-gray-400 w-24 md:w-32"
+                                    className="bg-transparent outline-none text-sm px-3 text-gray-600 placeholder:text-gray-400 w-full"
                                     readOnly
                                 />
                             </div>
@@ -82,19 +81,20 @@ const CompanyNavbar: React.FC = () => {
                             </Button>
                         </PopoverContent>
                     </Popover>
-
-                    {/* Nav Links */}
-                    <ul className="flex font-medium items-center gap-6 text-gray-700">
-                        <li className="cursor-pointer hover:text-[#0097b2]">
-                            <Link to="/company/home">Home</Link>
-                        </li>                        <li className="cursor-pointer hover:text-[#0097b2]">Jobs</li>
-                        <li className="cursor-pointer hover:text-[#0097b2]">About Us</li>
-                        <li className="cursor-pointer hover:text-[#0097b2]">Contact Us</li>
-                    </ul>
                 </div>
 
-                {/* Right Menu */}
-                <div className="flex items-center gap-4 text-gray-700 ml-4">
+                {/* Right Menu: Nav Links + Post Job + Avatar */}
+                <div className="flex items-center gap-6 text-gray-700">
+                    <ul className="hidden md:flex font-medium items-center gap-6 text-gray-700">
+                        <li className="cursor-pointer hover:text-[#0097b2]">
+                            <Link to="/company/home">Home</Link>
+                        </li>
+                        <li className="cursor-pointer hover:text-[#0097b2]">
+                        <Link to="/company/stats">Analytics</Link>
+                        </li>
+                        <li className="cursor-pointer hover:text-[#0097b2]"> Job</li>
+                    </ul>
+
                     <Button className="!bg-[#e09040] !text-white !opacity-100 hover:!bg-[#cc7f36]">
                         Post Job
                     </Button>
@@ -128,7 +128,6 @@ const CompanyNavbar: React.FC = () => {
                                     location={`${profileData.city}, ${profileData.state}, ${profileData.country}`}
                                     email={profileData.email}
                                 />
-
                             </PopoverContent>
                         </Popover>
                     )}

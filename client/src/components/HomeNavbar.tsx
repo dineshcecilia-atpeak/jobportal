@@ -36,30 +36,28 @@ const HomeNavbar: React.FC = () => {
                     </h2>
                 </div>
 
-                {/* Search + Menu grouped */}
-                <div className="flex items-center gap-6">
-                    {/* Search Bar */}
+                {/* Search Bar */}
+                <div className="hidden md:flex items-center gap-6">
                     <Popover>
                         <PopoverTrigger asChild>
-                            <div
-                                className="flex items-center bg-gray-100 rounded-full px-3 py-1 cursor-pointer hover:ring-2 ring-blue-500 transition"
-                            >
-                                <FaSearch className="text-gray-500 text-sm" />
-                                <input
-                                    type="text"
-                                    placeholder="Search..."
-                                    className="bg-transparent outline-none text-sm px-2 text-gray-600 placeholder:text-gray-400 w-24 md:w-32"
-                                    readOnly
-                                />
-                            </div>
+                        <div
+    className="flex items-center bg-gray-100 rounded-full px-4 py-2 cursor-pointer hover:ring-2 ring-blue-500 transition w-48 md:w-96"
+>
+    <FaSearch className="text-gray-500 text-sm" />
+    <input
+        type="text"
+        placeholder="Search..."
+        className="bg-transparent outline-none text-sm px-3 text-gray-600 placeholder:text-gray-400 w-full"
+        readOnly
+    />
+</div>
+
                         </PopoverTrigger>
                         <PopoverContent
                             side="bottom"
                             align="center"
                             className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-[90vw] max-w-4xl rounded-full shadow-lg border border-gray-200 px-6 py-3 flex items-center gap-4 bg-white z-50"
                         >
-
-
                             <input
                                 type="text"
                                 placeholder="Enter keyword / designation / companies"
@@ -85,20 +83,16 @@ const HomeNavbar: React.FC = () => {
                             </Button>
                         </PopoverContent>
                     </Popover>
-
-                    {/* Menu Items (close to search) */}
-                    <ul className="flex font-medium items-center gap-6 text-gray-700">
-                        <li className="cursor-pointer hover:text-[#0097b2]">Home</li>
-                        <li className="cursor-pointer hover:text-[#0097b2]">Jobs</li>
-                        <li className="cursor-pointer hover:text-[#0097b2]">About Us</li>
-                        <li className="cursor-pointer hover:text-[#0097b2]">Contact Us</li>
-
-                    </ul>
                 </div>
 
-                {/* Right Menu */}
-                <div className="flex items-center gap-4 text-gray-700 ml-4">
-                
+                {/* Menu and Profile */}
+                <div className="flex items-center gap-6 text-gray-700">
+                    <ul className="hidden md:flex font-medium items-center gap-6 text-gray-700">
+                        <li className="cursor-pointer hover:text-[#0097b2]">Home</li>
+                        <li className="cursor-pointer hover:text-[#0097b2]">Jobs</li>
+                        <li className="cursor-pointer hover:text-[#0097b2]">Analytics</li>
+                        
+                    </ul>
 
                     {/* Profile Popover */}
                     <Popover>

@@ -13,9 +13,6 @@ const CandidateHome: React.FC = () => {
     <div>
     <CompanyNavbar />
     <CompanyHeroSection/>
-    <CompanyHowItWorks />
-    <InfoSection />
-    <Testimonials />
    <Footer/>
 </div>
   );

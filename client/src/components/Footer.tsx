@@ -33,7 +33,7 @@ const Footer = () => {
           <h3 className="font-bold text-lg text-gray-900">Company</h3>
           <ul className="space-y-2 text-sm text-gray-700">
             <li className="hover:underline">About Us </li>
-            <li className="hover:underline">Our Team </li>
+            <li className="hover:underline">Contact us </li>
             <li className="hover:underline">For Candidates </li>
             <li className="hover:underline">For Employers</li>
           </ul>
@@ -64,7 +64,7 @@ const Footer = () => {
           </div>
           <p className="text-sm text-gray-700">Facing any issues?</p>
           <p className="text-sm text-gray-700">Feel free to reach out to us via email. We’re here to help!</p>
-          <button className="bg-[#e44d3a] text-white flex items-center gap-2 px-4 py-2 text-sm rounded shadow hover:brightness-110 transition">
+          <button className="!bg-[#e44d3a] text-white flex items-center gap-2 px-4 py-2 text-sm rounded shadow hover:brightness-110 transition">
             <MdEmail /> Contact Support
           </button>
         </div>

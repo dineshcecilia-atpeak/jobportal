@@ -183,6 +183,7 @@ const CompanyProfile: React.FC = () => {
           {/* Form Fields */}
           <div className="flex flex-col md:flex-row gap-6">
             <div className="w-full">
+              
               <label className="font-semibold">Company Name</label>
               <input
                 name="company_name"
@@ -272,27 +273,28 @@ const CompanyProfile: React.FC = () => {
               className="w-full p-2 border rounded mt-1"
             />
           </div>
-{/*Profile pic  */}
+          {/*Profile pic  */}
           <div>
-  <label className="font-semibold">Profile Picture URL</label>
-  <input
-    name="profile_pic"
-    value={formData.profile_pic || ""}
-    onChange={handleChange}
-    className="w-full p-2 border rounded mt-1"
-  />
+            <label className="font-semibold">Profile Picture URL</label>
+            <input
+              name="profile_pic"
+              value={formData.profile_pic || ""}
+              onChange={handleChange}
+              className="w-full p-2 border rounded mt-1"
+            />
 
-  {formData.profile_pic && (
-    <div className="mt-3">
-      <img
-        src={formData.profile_pic}
-        alt="Profile"
-        className="w-24 h-24 rounded-full border object-cover"
-        onError={(e) => (e.currentTarget.style.display = 'none')}
-      />
-    </div>
-  )}
-</div>
+            {formData.profile_pic && (
+              <div className="mt-3">
+                <img
+                  src={formData.profile_pic}
+                  alt="Profile"
+                  className="w-24 h-24 rounded-full border object-cover"
+                  onError={(e) => (e.currentTarget.style.display = 'none')}
+                />
+              </div>
+            )}
+          </div>
+          {/*Description */}
 
           <div>
             <label className="font-semibold">Description</label>
@@ -361,7 +363,7 @@ const CompanyProfile: React.FC = () => {
               className="w-full p-2 border rounded mt-1"
             />
           </div>
-          
+
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
