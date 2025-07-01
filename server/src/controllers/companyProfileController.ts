@@ -1,5 +1,7 @@
 import { Request, Response } from "express";
 import * as profileService from "../services/companyProfileService";
+import pool from "../db";
+
 
 export const getProfiles = async (_req: Request, res: Response) => {
   try {
@@ -11,18 +13,39 @@ export const getProfiles = async (_req: Request, res: Response) => {
   }
 };
 export const getProfileById = async (req: Request, res: Response) => {
+  const { id } = req.params;
+
   try {
-    const companyId = parseInt(req.params.id);
-    const profile = await profileService.getProfileById(companyId);
-    if (!profile) {
-      return res.status(404).json({ message: "Profile not found" });
+    const profileResult = await pool.query("SELECT * FROM company_profile WHERE company_id = $1", [id]);
+
+    if (profileResult.rows.length === 0) {
+      return res.status(404).json({ error: "Company not found" });
     }
-    return res.status(200).json(profile);
+
+    const photoResult = await pool.query(
+      "SELECT photo_url FROM company_photos WHERE company_id = $1",
+      [id]
+    );
+
+    const profile = profileResult.rows[0];
+    profile.company_photos = photoResult.rows;
+
+    // ✨ Fix malformed JSON or comma-separated strings
+    if (typeof profile.achievements === "string") {
+      try {
+        profile.achievements = JSON.parse(profile.achievements);
+      } catch {
+        profile.achievements = profile.achievements.split(",").map((item: string) =>
+          item.replace(/^["{]+|["}]+$/g, "").trim()
+        );
+      }
+    }
+
+    res.json(profile);
   } catch (err) {
-    console.error("Error fetching profile by ID:", err);
-    return res.status(500).json({ message: "Internal Server Error" });
+    console.error("Error fetching profile:", err);
+    res.status(500).json({ error: "Server error" });
   }
-  
 };
 
 

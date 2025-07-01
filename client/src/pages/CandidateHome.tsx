@@ -1,7 +1,6 @@
 import React from 'react';
 import HomeNavbar from '../components/HomeNavbar.tsx';
 
-import InfoSection from '../components/InfoSection.tsx';
 import HowItWorks from '../components/CandiateHowItWorks.tsx';
 import Testimonials from '../components/Testimonials.tsx';
 
@@ -14,7 +13,6 @@ const CandidateHome: React.FC = () => {
     <HomeNavbar />
     <HeroSection/>
     <HowItWorks />
-    <InfoSection />
     <Testimonials />
    <Footer/>
 </div>

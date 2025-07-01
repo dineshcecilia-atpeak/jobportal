@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
-import '../index.css'; // <- must include Tailwind
-
+import '../index.css'; // <- ensure Tailwind is imported
 
 interface Review {
   name: string;
@@ -25,8 +24,7 @@ const reviews: Review[] = [
       'Great workplace, great people to work with. Learning a lot. The company culture is very supportive and encourages professional growth.',
     date: 'Mon, 20 Dec 2021',
     status: 'PENDING',
-    image:
-      'https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/7a865df7-6f34-4797-9bb5-096d25536573.png'
+    image: 'https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/7a865df7-6f34-4797-9bb5-096d25536573.png'
   },
   {
     name: 'Aisha',
@@ -61,30 +59,22 @@ const ReviewDashboard: React.FC = () => {
   }, [filter]);
 
   useEffect(() => {
-    AOS.init({
-      duration: 800,
-      once: true
-    });
+    AOS.init({ duration: 800, once: true });
   }, []);
 
-  const filteredReviews =
-    filter === 'ALL' ? reviews : reviews.filter((r) => r.status === filter);
-
+  const filteredReviews = filter === 'ALL' ? reviews : reviews.filter(r => r.status === filter);
   const visibleReviews = filteredReviews.slice(0, visibleCount);
 
   const showMore = () => {
-    setVisibleCount((prev) => Math.min(prev + 1, filteredReviews.length));
+    setVisibleCount(prev => Math.min(prev + 1, filteredReviews.length));
   };
 
   return (
     <div className="bg-white min-h-screen">
-      <div className="container mx-auto px-12 py-1">
+      <div className="container mx-auto px-6 md:px-12 py-8">
         {/* Header */}
-        <div
-          className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8"
-          data-aos="fade-down"
-        >
-          <h2 className="text-3xl  text-gray-900 mb-4 md:mb-0">User Reviews</h2>
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8" data-aos="fade-down">
+          <h2 className="text-3xl font-semibold text-gray-900 mb-4 md:mb-0">User Reviews</h2>
           <div className="flex items-center space-x-4">
             <select
               className="bg-white border border-gray-300 rounded-md px-4 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -100,15 +90,9 @@ const ReviewDashboard: React.FC = () => {
 
         {/* Dashboard Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div data-aos="fade-up">
-            <StatCard title="Total Reviews" value="124" />
-          </div>
-          <div data-aos="fade-up" data-aos-delay="100">
-            <StatCard title="Average Rating" value="4.8" stars />
-          </div>
-          <div data-aos="fade-up" data-aos-delay="200">
-            <StatCard title="Approval Rate" value="92%" />
-          </div>
+          <StatCard title="Total Reviews" value="124" />
+          <StatCard title="Average Rating" value="4.8" stars />
+          <StatCard title="Approval Rate" value="92%" />
         </div>
 
         {/* Review Cards */}
@@ -120,17 +104,15 @@ const ReviewDashboard: React.FC = () => {
           ))}
         </div>
 
-
         {/* View More Button */}
         {visibleCount < filteredReviews.length && (
           <div className="flex justify-center mt-6" data-aos="zoom-in">
             <button
               onClick={showMore}
-              className="px-5 py-2 !bg-brand-primary hover:!bg-orange-600 !text-white rounded-md font-medium transition duration-300"
+              className="px-5 py-2 !bg-orange-500 hover:bg-orange-600 text-white rounded-md font-medium transition duration-300"
             >
               View More
             </button>
-
           </div>
         )}
       </div>
@@ -140,8 +122,9 @@ const ReviewDashboard: React.FC = () => {
 
 export default ReviewDashboard;
 
-// ---------------------- Helper Components ----------------------
-
+// ---------------------------------------------
+// Helper: Stat Card Component
+// ---------------------------------------------
 const StatCard = ({
   title,
   value,
@@ -164,6 +147,9 @@ const StatCard = ({
   </div>
 );
 
+// ---------------------------------------------
+// Helper: Review Card Component
+// ---------------------------------------------
 const ReviewCard = ({
   name,
   location,
@@ -175,25 +161,29 @@ const ReviewCard = ({
   image
 }: Review) => {
   const stars = '★★★★★☆☆☆☆☆'.slice(5 - rating, 10 - rating);
+
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden hover:-translate-y-1 hover:shadow-lg transition duration-300 relative">
-      <span
-        className={`absolute top-4 right-4 text-xs font-semibold px-2.5 py-0.5 rounded-full ${status === 'APPROVED' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
-          }`}
-      >
-        {status}
-      </span>
+    <div className="bg-white rounded-lg shadow-md overflow-hidden hover:-translate-y-1 hover:shadow-lg transition duration-300">
       <div className="p-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between mb-4">
-          <div className="flex items-center mb-2 md:mb-0">
-            <div className="text-2xl text-yellow-400 mr-2">{stars.slice(0, 5)}</div>
+        {/* Top Bar */}
+        <div className="flex flex-wrap md:flex-nowrap justify-between items-center mb-4 gap-2">
+          <div className="flex items-center gap-3">
+            <div className="text-2xl text-yellow-400">{stars.slice(0, 5)}</div>
             <span className="text-gray-800 font-bold">{rating}.0/5.0</span>
+            <span className={`text-xs font-semibold px-2 py-1 rounded-full ${
+              status === 'APPROVED'
+                ? 'bg-green-100 text-green-800'
+                : 'bg-yellow-100 text-yellow-800'
+            }`}>
+              {status}
+            </span>
           </div>
-          <div className="text-gray-500 text-sm">
+          <div className="text-gray-500 text-sm whitespace-nowrap">
             Reviewed on <span className="font-medium">{date}</span>
           </div>
         </div>
 
+        {/* User Info */}
         <div className="flex items-center mb-4">
           <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
             <img
@@ -208,17 +198,20 @@ const ReviewCard = ({
           </div>
         </div>
 
+        {/* Summary */}
         <div className="mb-4">
           <h4 className="font-semibold text-gray-800 mb-2">Feedback Summary:</h4>
           <blockquote className="bg-gray-50 p-4 rounded-md italic">"{summary}"</blockquote>
         </div>
 
+        {/* Detail */}
         <div>
           <h4 className="font-semibold text-gray-800 mb-2">Detailed Comments:</h4>
           <p className="text-gray-700">{detail}</p>
         </div>
       </div>
 
+      {/* Footer */}
       <div className="bg-gray-50 px-6 py-3 flex justify-between items-center">
         <button className="text-blue-600 hover:text-blue-800 font-medium">View Full Review</button>
         <div className="text-gray-500 text-sm">

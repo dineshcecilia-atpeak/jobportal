@@ -102,7 +102,7 @@ const CompanyProfileCard: React.FC<CompanyProfileProps> = ({
 
             {/* Buttons */}
             <div className="flex gap-2 pt-1">
-                <Link to="/company/profile" className="w-full">
+                <Link to="/company/profile/1" className="w-full">
                     <Button className="w-full !bg-white !text-[#0097b2] !border !border-[#0097b2] hover:!bg-[#f0faff]">
                         View Company
                     </Button>

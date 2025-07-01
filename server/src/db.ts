@@ -1,3 +1,4 @@
+// server/src/db.ts
 import { Pool } from "pg";
 
 const pool = new Pool({
@@ -8,6 +9,7 @@ const pool = new Pool({
   database: "jobportal",
 });
 
+export default pool; 
 export const query = (text: string, params?: any[]) => {
   return pool.query(text, params);
 };

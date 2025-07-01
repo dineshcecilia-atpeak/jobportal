@@ -11,25 +11,28 @@ import logo from '@/assets/logo.png';
 import CompanyProfileCard from '@/components/ui/CompanyProfileCard';
 import { Link } from 'react-router-dom';
 
+
 const CompanyNavbar: React.FC = () => {
     const [query, setQuery] = useState('');
     const [profileData, setProfileData] = useState<any>(null);
     const [error, setError] = useState("");
 
+
     useEffect(() => {
         const fetchProfile = async () => {
-            try {
-                const res = await fetch('http://localhost:3000/api/profiles/1');
-                const data = await res.json();
-                setProfileData(data);
-            } catch (err) {
-                setError("Failed to load profile");
-                console.error(err);
-            }
+          try {
+            const res = await fetch('http://localhost:3000/api/profiles/1');
+            const data = await res.json();
+            console.log("Fetched profileData:", data);
+            setProfileData(data);
+          } catch (err) {
+            setError("Failed to load profile");
+            console.error(err);
+          }
         };
         fetchProfile();
-    }, []);
-
+      }, []);
+      
     return (
         <div className="bg-white shadow-md z-50 relative">
             <div className="flex items-center justify-between mx-auto max-w-7xl h-20 px-4 w-full">
@@ -90,7 +93,7 @@ const CompanyNavbar: React.FC = () => {
                             <Link to="/company/home">Home</Link>
                         </li>
                         <li className="cursor-pointer hover:text-[#0097b2]">
-                        <Link to="/company/stats">Analytics</Link>
+                            <Link to="/company/stats">Analytics</Link>
                         </li>
                         <li className="cursor-pointer hover:text-[#0097b2]"> Job</li>
                     </ul>
@@ -128,6 +131,7 @@ const CompanyNavbar: React.FC = () => {
                                     location={`${profileData.city}, ${profileData.state}, ${profileData.country}`}
                                     email={profileData.email}
                                 />
+
                             </PopoverContent>
                         </Popover>
                     )}

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Country, State, City, type IState, type ICity } from "country-state-city";
-import { Button } from "@/components/ui/button";
 import CompanyProfileView from "@/components/CompanyProfileView";
 
 interface CompanyProfile {
@@ -9,7 +8,6 @@ interface CompanyProfile {
   company_name: string;
   industry_type: string[];
   total_employees: number;
-  recurring_revenue: number;
   profile_pic: string;
   website: string;
   company_description: string;
@@ -19,10 +17,14 @@ interface CompanyProfile {
   address: string;
   created_at: string;
   updated_at: string;
-  achievements?: string[]; // optional
+  cin_number: string;
+  gst_number: string;
+  achievements?: string[];
   linkedin_url?: string;
   twitter_url?: string;
+  company_photos?: { photo_url: string }[];
 }
+
 
 const industryOptions = [
   "Information Technology (IT)",
@@ -64,35 +66,39 @@ const CompanyProfile: React.FC = () => {
   const companyId = 1;
 
   useEffect(() => {
+    if (!companyId) return;
+  
     const fetchProfile = async () => {
       try {
         const response = await axios.get<CompanyProfile>(
           `http://localhost:3000/api/profiles/${companyId}`
         );
         const data = response.data;
-
-        // Normalize fields
+  
         data.industry_type = Array.isArray(data.industry_type)
           ? data.industry_type
           : [data.industry_type];
-
+  
         data.achievements = Array.isArray(data.achievements)
           ? data.achievements
           : typeof data.achievements === "string"
-            ? data.achievements.split(",").map((a) => a.trim())
-            : [];
-
+          ? data.achievements.split(",").map((a) => a.trim())
+          : [];
+  
         setProfile(data);
         setFormData(data);
-
+  
         const selectedCountry = countries.find(c => c.name === data.country);
         if (selectedCountry) {
           const stateList = State.getStatesOfCountry(selectedCountry.isoCode);
           setStates(stateList as never);
-
+  
           const selectedState = stateList.find((s) => s.name === data.state);
           if (selectedState) {
-            const cityList = City.getCitiesOfState(selectedCountry.isoCode, selectedState.isoCode);
+            const cityList = City.getCitiesOfState(
+              selectedCountry.isoCode,
+              selectedState.isoCode
+            );
             setCities(cityList as never);
           }
         }
@@ -102,10 +108,10 @@ const CompanyProfile: React.FC = () => {
         setLoading(false);
       }
     };
-
+  
     fetchProfile();
   }, [companyId]);
-
+  
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -152,19 +158,24 @@ const CompanyProfile: React.FC = () => {
         ...formData,
         industry_type: Array.isArray(formData.industry_type)
           ? formData.industry_type
-          : (formData.industry_type || "").split(",").map(s => s.trim()),
-
+          : (formData.industry_type || "").split(",").map((s) => s.trim()),
+        cin_number: formData.cin_number || "",
+        gst_number: formData.gst_number || "",
+        company_photos: undefined // don't send file data in update
 
       };
 
+      console.log("Submitting payload:", payload);
       await axios.put(`http://localhost:3000/api/profiles/${companyId}`, payload);
+
       alert("Profile updated!");
       setEditMode(false);
     } catch (err) {
       console.error("Update error:", err);
-      alert("Update failed. Check console for details.");
+      alert("Update failed. See console.");
     }
   };
+
 
   if (loading) return <div className="text-center mt-10">Loading profile...</div>;
   if (error) return <div className="text-red-500 text-center mt-10">{error}</div>;
@@ -183,7 +194,7 @@ const CompanyProfile: React.FC = () => {
           {/* Form Fields */}
           <div className="flex flex-col md:flex-row gap-6">
             <div className="w-full">
-              
+
               <label className="font-semibold">Company Name</label>
               <input
                 name="company_name"
@@ -204,16 +215,28 @@ const CompanyProfile: React.FC = () => {
             </div>
           </div>
 
-          <div>
-            <label className="font-semibold">Recurring Revenue</label>
-            <input
-              type="number"
-              name="recurring_revenue"
-              value={formData.recurring_revenue || ""}
-              onChange={handleChange}
-              className="w-full p-2 border rounded mt-1"
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="font-semibold">CIN Number</label>
+              <input
+                name="cin_number"
+                value={formData.cin_number || ""}
+                onChange={handleChange}
+                className="w-full p-2 border rounded mt-1"
+              />
+            </div>
+            <div>
+              <label className="font-semibold">GST Number</label>
+              <input
+                name="gst_number"
+                value={formData.gst_number || ""}
+                onChange={handleChange}
+                className="w-full p-2 border rounded mt-1"
+              />
+            </div>
           </div>
+
+
 
           <div>
             <label className="font-semibold">Industry Type (add multiple)</label>
@@ -251,6 +274,7 @@ const CompanyProfile: React.FC = () => {
                     industry_type: [...(prev.industry_type || []), selected],
                   }));
                 }
+
               }}
             >
               <option value="" disabled>-- Select Industry --</option>
@@ -402,6 +426,58 @@ const CompanyProfile: React.FC = () => {
 
             </div>
           </div>
+          <div>
+            <label className="font-semibold">Company Photos</label>
+
+            {/* Upload Section */}
+            <input
+              type="file"
+              multiple
+              onChange={(e) => {
+                const files = e.target.files;
+                if (!files) return;
+
+                const formData = new FormData();
+                for (let i = 0; i < files.length; i++) {
+                  formData.append("company_photos", files[i]);
+                }
+
+                axios
+                  .post(`http://localhost:3000/api/profiles/${companyId}/upload-photos`, formData)
+                  .then(async () => {
+                    alert("Photos uploaded!");
+                    const updated = await axios.get<CompanyProfile>(`http://localhost:3000/api/profiles/${companyId}`);
+                    setProfile(updated.data);
+                    setFormData(updated.data);
+                  })
+
+                  .catch((err) => {
+                    console.error("Upload error:", err);
+                    alert("Photo upload failed.");
+                  });
+              }}
+            />
+
+
+            {/* Display Section */}
+            <div className="flex flex-wrap gap-3 mt-4">
+              {formData.company_photos?.map((photo, idx) => (
+                <img
+                  key={idx}
+                  src={
+                    photo.photo_url.startsWith("http")
+                      ? photo.photo_url
+                      : `http://localhost:3000/${photo.photo_url}`
+                  }
+                  alt={`Photo ${idx + 1}`}
+                  className="w-24 h-24 object-cover rounded border"
+                />
+              ))}
+
+            </div>
+          </div>
+
+
 
 
           {/* Bottom Buttons */}
