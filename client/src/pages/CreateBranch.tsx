@@ -21,11 +21,19 @@ const CreateBranch = () => {
 
   const [branchId, setBranchId] = useState("");
   const navigate = useNavigate();
-  const companyId = 1; // TODO: Replace with actual session/auth logic
+
+  const companyId = localStorage.getItem("company_id"); 
 
   useEffect(() => {
     AOS.init({ duration: 800, once: true });
   }, []);
+
+  useEffect(() => {
+    if (!companyId) {
+      toast.error("Session expired. Please login again.");
+      navigate("/auth/company/login");
+    }
+  }, [companyId, navigate]);
 
   const sanitize = (str: string) =>
     str.trim().toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
@@ -38,7 +46,7 @@ const CreateBranch = () => {
     setFormData((prev) => {
       const updated = { ...prev, [name]: value };
 
-      if (name === "name") {
+      if (name === "name" && companyId) {
         const newBranchId = `${companyId}_${sanitize(value)}`;
         setBranchId(newBranchId);
       }
@@ -50,10 +58,15 @@ const CreateBranch = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!companyId) {
+      toast.error("Invalid company session.");
+      return;
+    }
+
     const finalData = {
       ...formData,
       branchId,
-      companyId,
+      companyId: parseInt(companyId),
       employees: parseInt(formData.employees),
     };
 
@@ -84,7 +97,7 @@ const CreateBranch = () => {
         setBranchId("");
 
         setTimeout(() => {
-          navigate("/company/home");
+          navigate(`/company/${companyId}/home`); // ✅ redirect to dynamic home
         }, 1500);
       } else {
         toast.error(`Failed: ${data.error || "Unable to create branch"}`);

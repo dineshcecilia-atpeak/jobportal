@@ -7,6 +7,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { FaBars, FaTimes } from 'react-icons/fa';
 import logo from '@/assets/logo.png';
+import { NavLink } from "react-router-dom";
+
 
 //Tailwind is working what is the problem
 const Navbar: React.FC = () => {
@@ -48,9 +50,21 @@ const Navbar: React.FC = () => {
                             </div>
                         </HoverCardTrigger>
                         <HoverCardContent className="mt-2 w-60 bg-white rounded-xl shadow-lg px-4 py-3 space-y-2">
-                            <div className="text-[#333] hover:text-[#0097b2] cursor-pointer transition">Company Login</div>
-                            <div className="text-[#333] hover:text-[#0097b2] cursor-pointer transition">Admin Login</div>
+                            <NavLink
+                                to="/auth/company/login"
+                                className={({ isActive }) =>
+                                    `transition cursor-pointer ${isActive
+                                        ? "text-[#0097b2] font-semibold underline"
+                                        : "text-[#333] hover:text-[#0097b2]"}`
+                                }
+                            >
+                                Company Login
+                            </NavLink>
+                            <div className="text-[#333] hover:text-[#0097b2] cursor-pointer transition">
+                                Admin Login
+                            </div>
                         </HoverCardContent>
+
                     </HoverCard>
                 </div>
 

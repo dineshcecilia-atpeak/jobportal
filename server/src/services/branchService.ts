@@ -43,11 +43,12 @@ export const updateBranch = async (
 
 
 // Add this function to fix your error:
-export const getBranches = async (): Promise<Branch[]> => {
-  const sql = `SELECT * FROM branches ORDER BY created_at DESC;`;
-  const result = await query(sql);
+export const getBranches = async (companyId: string): Promise<Branch[]> => {
+  const sql = `SELECT * FROM branches WHERE company_id = $1 ORDER BY created_at DESC;`;
+  const result = await query(sql, [companyId]);
   return result.rows;
 };
+
 
 // If you also have createBranch, add it here as well:
 export const createBranch = async (branchData: Branch): Promise<Branch> => {

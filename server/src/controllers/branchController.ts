@@ -14,7 +14,12 @@ export const createBranch = async (req: Request, res: Response) => {
 
 export const getBranches = async (req: Request, res: Response) => {
   try {
-    const branches = await branchService.getBranches();
+    const { company_id } = req.query;
+    if (!company_id) {
+      return res.status(400).json({ success: false, error: "Missing company_id" });
+    }
+
+    const branches = await branchService.getBranches(String(company_id));
     res.json(branches);
   } catch (error: any) {
     console.error("Error fetching branches:", error);

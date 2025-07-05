@@ -63,36 +63,36 @@ const CompanyProfile: React.FC = () => {
   const [countries] = useState(Country.getAllCountries());
   const [states, setStates] = useState<IState[]>([]);
   const [cities, setCities] = useState<ICity[]>([]);
-  const companyId = 1;
+  const companyId = Number(localStorage.getItem("company_id")) || 1;
 
   useEffect(() => {
     if (!companyId) return;
-  
+
     const fetchProfile = async () => {
       try {
         const response = await axios.get<CompanyProfile>(
           `http://localhost:3000/api/profiles/${companyId}`
         );
         const data = response.data;
-  
+
         data.industry_type = Array.isArray(data.industry_type)
           ? data.industry_type
           : [data.industry_type];
-  
+
         data.achievements = Array.isArray(data.achievements)
           ? data.achievements
           : typeof data.achievements === "string"
-          ? data.achievements.split(",").map((a) => a.trim())
-          : [];
-  
+            ? data.achievements.split(",").map((a) => a.trim())
+            : [];
+
         setProfile(data);
         setFormData(data);
-  
+
         const selectedCountry = countries.find(c => c.name === data.country);
         if (selectedCountry) {
           const stateList = State.getStatesOfCountry(selectedCountry.isoCode);
           setStates(stateList as never);
-  
+
           const selectedState = stateList.find((s) => s.name === data.state);
           if (selectedState) {
             const cityList = City.getCitiesOfState(
@@ -108,14 +108,22 @@ const CompanyProfile: React.FC = () => {
         setLoading(false);
       }
     };
-  
+
     fetchProfile();
   }, [companyId]);
-  
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (name === "achievements") {
+      setFormData((prev) => ({
+        ...prev,
+        achievements: value.split(",").map((a) => a.trim()),
+      }));
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value }));
+    }
   };
+
 
   const handleCountryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const countryName = e.target.value;
@@ -274,7 +282,7 @@ const CompanyProfile: React.FC = () => {
                     industry_type: [...(prev.industry_type || []), selected],
                   }));
                 }
-
+                e.target.value = ""; // reset the dropdown after selection
               }}
             >
               <option value="" disabled>-- Select Industry --</option>
@@ -286,6 +294,7 @@ const CompanyProfile: React.FC = () => {
                   </option>
                 ))}
             </select>
+
           </div>
 
           <div>
@@ -450,6 +459,7 @@ const CompanyProfile: React.FC = () => {
                     setProfile(updated.data);
                     setFormData(updated.data);
                   })
+
 
                   .catch((err) => {
                     console.error("Upload error:", err);

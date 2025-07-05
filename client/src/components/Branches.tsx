@@ -6,6 +6,7 @@ import "aos/dist/aos.css";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import EditBranch from "@/components/EditBranch";
+import { useNavigate } from "react-router-dom";
 
 interface Branch {
   id: number;
@@ -25,26 +26,32 @@ const Branches = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editingBranch, setEditingBranch] = useState<Branch | null>(null);
+  const navigate = useNavigate();
+
+  const company_id = localStorage.getItem("company_id");
 
   useEffect(() => {
     AOS.init({ duration: 800, once: true });
   }, []);
 
   useEffect(() => {
+    if (!company_id) {
+      navigate("/auth/company/login");
+      return;
+    }
     fetchBranches();
-  }, []);
+  }, [company_id]);
 
   const fetchBranches = async () => {
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:3000/api/branches");
+      const res = await fetch(`http://localhost:3000/api/branches?company_id=${company_id}`);
       if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
       const data = await res.json();
 
-      // Normalize backend fields to frontend expected fields
       const normalizedBranches = data.map((branch: any) => ({
-        id: branch.id || branch.branch_id,               // use id or fallback branch_id
-        branchId: branch.branch_id ? String(branch.branch_id) : "", // convert to string
+        id: branch.id || branch.branch_id,
+        branchId: branch.branch_id ? String(branch.branch_id) : "",
         name: branch.name,
         city: branch.city,
         state: branch.state,
@@ -55,7 +62,6 @@ const Branches = () => {
         companyId: branch.company_id || branch.companyId,
       }));
 
-      console.log("Normalized branches:", normalizedBranches);
       setBranches(normalizedBranches);
       setError(null);
     } catch (err: any) {
@@ -66,7 +72,6 @@ const Branches = () => {
   };
 
   const handleEditClick = (branch: Branch) => {
-    console.log("Editing branch selected:", branch);  // DEBUG
     setEditingBranch(branch);
   };
 
@@ -98,7 +103,7 @@ const Branches = () => {
           <>
             <div className="flex justify-center mb-10 gap-4 flex-col sm:flex-row items-center">
               <Button
-                onClick={() => (window.location.href = "/company/createbranch")}
+                onClick={() => navigate(`/company/${company_id}/createbranch`)}
                 className="!bg-[#0097b2] hover:bg-[#007d94] text-white text-sm px-5 py-2 rounded-md"
               >
                 Create New Branch
@@ -107,7 +112,7 @@ const Branches = () => {
               <Button
                 variant="outline"
                 className="border border-[#0097b2] text-[#0097b2] hover:bg-[#e6f7fa] px-6 py-2 text-sm"
-                onClick={() => window.location.reload()}
+                onClick={() => fetchBranches()}
               >
                 Refresh List
               </Button>

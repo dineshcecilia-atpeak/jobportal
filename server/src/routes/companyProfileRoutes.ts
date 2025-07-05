@@ -11,6 +11,7 @@ router.get("/:id", profileController.getProfileById);
 router.put("/:id", profileController.updateProfile);
 router.delete("/:id", profileController.deleteProfile);
 
+
 // ✅ File upload route
 router.post(
   "/:id/upload-photos",

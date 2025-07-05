@@ -7,7 +7,7 @@ import HowItWorks from '../components/CandiateHowItWorks.tsx';
 import Testimonials from '../components/Testimonials.tsx';
 
 import Footer from '../components/Footer.tsx';
-import HeroSection from '../components/CandidateHeroSection.tsx';
+import HeroSection from '../components/HeroSection.tsx';
 
 const LandingPage: React.FC = () => {
   return (

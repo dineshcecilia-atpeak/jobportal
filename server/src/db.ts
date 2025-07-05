@@ -1,4 +1,4 @@
-// server/src/db.ts
+// server/src/db1.ts
 import { Pool } from "pg";
 
 const pool = new Pool({
