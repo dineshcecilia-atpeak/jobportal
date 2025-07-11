@@ -1,3 +1,4 @@
+// File: CompanyProfileCard.tsx
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -5,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { FaMapMarkerAlt } from "react-icons/fa";
 import { HiOutlineMail } from "react-icons/hi";
 import toast from "react-hot-toast";
+import { getProfilePicUrl } from "@/utils/imageUtils"; // ✅ import utility
 
 type CompanyProfileProps = {
   company_name: string;
@@ -36,11 +38,13 @@ const CompanyProfileCard: React.FC<CompanyProfileProps> = ({
   const navigate = useNavigate();
   const companyId = localStorage.getItem("company_id");
 
+  const profilePicUrl = getProfilePicUrl(profile_pic); // ✅ use utility here
+
   const handleLogout = () => {
     localStorage.removeItem("company_id");
-    localStorage.removeItem("access_token"); // if you're using it
+    localStorage.removeItem("access_token");
     toast.success("Logged out successfully!");
-    navigate("/"); // to landing page
+    navigate("/");
   };
 
   return (
@@ -48,11 +52,20 @@ const CompanyProfileCard: React.FC<CompanyProfileProps> = ({
       {/* Header */}
       <div className="flex items-center gap-4 mb-4">
         <Avatar className="w-16 h-16 ring-2 ring-[#e09040]">
-          <AvatarImage src={profile_pic} alt={company_name} className="object-cover" />
+          <AvatarImage
+            src={profilePicUrl}
+            alt={company_name}
+            className="object-cover"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = "/default-company-logo.png"; // ✅ fallback
+            }}
+          />
           <AvatarFallback className="text-md font-semibold text-[#e09040]">
             {getInitials()}
           </AvatarFallback>
         </Avatar>
+
         <div>
           <h2 className="text-lg font-semibold">{company_name}</h2>
           <a
@@ -78,7 +91,7 @@ const CompanyProfileCard: React.FC<CompanyProfileProps> = ({
 
       <hr className="my-3 border-gray-200" />
 
-      {/* Description with Read More */}
+      {/* Description */}
       <div className="text-sm text-gray-600 mb-4">
         <p className={`text-justify ${expanded ? "" : "line-clamp-3"}`}>
           {company_description}

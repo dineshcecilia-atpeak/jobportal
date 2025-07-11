@@ -7,8 +7,7 @@ interface CompanyProfile {
   company_id: number;
   company_name: string;
   industry_type: string[];
-  total_employees: number;
-  profile_pic: string;
+  profile_pic?: string;
   website: string;
   company_description: string;
   city: string;
@@ -17,13 +16,18 @@ interface CompanyProfile {
   address: string;
   created_at: string;
   updated_at: string;
-  cin_number: string;
-  gst_number: string;
-  achievements?: string[];
+  achievements?: string; // comma separated
   linkedin_url?: string;
   twitter_url?: string;
-  company_photos?: { photo_url: string }[];
+  company_photos?: string[]; // array of URLs
+  manager_name?: string;
+  contact_number?: string;
+  contact_email?: string;
+  pin_code?: string;
+  company_contact_person?: string;
+  branch_name?: string;
 }
+
 
 
 const industryOptions = [
@@ -162,20 +166,29 @@ const CompanyProfile: React.FC = () => {
 
   const handleSubmit = async () => {
     try {
+      const {
+        company_id,
+        created_at,
+        updated_at,
+        company_photos,
+        ...safeFormData
+      } = formData;
+
       const payload = {
-        ...formData,
+        ...safeFormData,
+        // make sure industry_type is an array
         industry_type: Array.isArray(formData.industry_type)
           ? formData.industry_type
           : (formData.industry_type || "").split(",").map((s) => s.trim()),
-        cin_number: formData.cin_number || "",
-        gst_number: formData.gst_number || "",
-        company_photos: undefined // don't send file data in update
 
+        // achievements must be a string (not array)
+        achievements: Array.isArray(formData.achievements)
+          ? formData.achievements.join(", ")
+          : formData.achievements || "",
       };
 
       console.log("Submitting payload:", payload);
       await axios.put(`http://localhost:3000/api/profiles/${companyId}`, payload);
-
       alert("Profile updated!");
       setEditMode(false);
     } catch (err) {
@@ -212,38 +225,17 @@ const CompanyProfile: React.FC = () => {
               />
             </div>
             <div className="w-full">
-              <label className="font-semibold">Total Employees</label>
-              <input
-                type="number"
-                name="total_employees"
-                value={formData.total_employees || ""}
-                onChange={handleChange}
-                className="w-full p-2 border rounded mt-1"
-              />
-            </div>
-          </div>
+  <label className="font-semibold">Branch Name</label>
+  <input
+    name="branch_name"
+    value={formData.branch_name || ""}
+    onChange={handleChange}
+    className="w-full p-2 border rounded mt-1"
+  />
+</div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="font-semibold">CIN Number</label>
-              <input
-                name="cin_number"
-                value={formData.cin_number || ""}
-                onChange={handleChange}
-                className="w-full p-2 border rounded mt-1"
-              />
-            </div>
-            <div>
-              <label className="font-semibold">GST Number</label>
-              <input
-                name="gst_number"
-                value={formData.gst_number || ""}
-                onChange={handleChange}
-                className="w-full p-2 border rounded mt-1"
-              />
-            </div>
-          </div>
 
+          </div>
 
 
           <div>
@@ -306,27 +298,51 @@ const CompanyProfile: React.FC = () => {
               className="w-full p-2 border rounded mt-1"
             />
           </div>
-          {/*Profile pic  */}
+
+
+          {/* Profile Picture */}
           <div>
             <label className="font-semibold">Profile Picture URL</label>
             <input
-              name="profile_pic"
-              value={formData.profile_pic || ""}
-              onChange={handleChange}
-              className="w-full p-2 border rounded mt-1"
+              type="file"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+
+                const data = new FormData();
+                data.append("profile_pic", file);
+
+                try {
+                  const res = await axios.post(
+                    `http://localhost:3000/api/profiles/${companyId}/upload-profile-pic`,
+                    data
+                  );
+
+                  const url = res.data.profile_pic;
+                  setFormData((prev) => ({ ...prev, profile_pic: url }));
+                  alert("Profile picture uploaded!");
+                } catch (err) {
+                  console.error("Upload failed:", err);
+                  alert("Upload failed");
+                }
+              }}
             />
 
             {formData.profile_pic && (
               <div className="mt-3">
                 <img
-                  src={formData.profile_pic}
+                  src={
+                    formData.profile_pic?.startsWith("http")
+                      ? formData.profile_pic
+                      : `http://localhost:3000${formData.profile_pic}`
+                  }
                   alt="Profile"
                   className="w-24 h-24 rounded-full border object-cover"
-                  onError={(e) => (e.currentTarget.style.display = 'none')}
                 />
               </div>
             )}
           </div>
+
           {/*Description */}
 
           <div>
@@ -338,6 +354,41 @@ const CompanyProfile: React.FC = () => {
               className="w-full p-2 border rounded mt-1"
               rows={4}
             />
+          </div>
+
+          {/* Contact Info */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="font-semibold">Manager Name</label>
+              <input
+                name="manager_name"
+                value={formData.manager_name || ""}
+                onChange={handleChange}
+                className="w-full p-2 border rounded mt-1"
+              />
+            </div>
+            <div>
+              <label className="font-semibold">Company Contact Person</label>
+              <input
+                type="text"
+                name="company_contact_person"
+                value={formData.company_contact_person || ""}
+                onChange={handleChange}
+                className="w-full p-2 border rounded mt-1"
+              />
+            </div>
+            <div>
+              <label className="font-semibold">Contact Number</label>
+              <input name="contact_number" value={formData.contact_number || ""} onChange={handleChange} className="w-full p-2 border rounded mt-1" />
+            </div>
+            <div>
+              <label className="font-semibold">Contact Email</label>
+              <input name="contact_email" value={formData.contact_email || ""} onChange={handleChange} className="w-full p-2 border rounded mt-1" />
+            </div>
+            <div>
+              <label className="font-semibold">PIN Code</label>
+              <input name="pin_code" value={formData.pin_code || ""} onChange={handleChange} className="w-full p-2 border rounded mt-1" />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -475,19 +526,18 @@ const CompanyProfile: React.FC = () => {
                 <img
                   key={idx}
                   src={
-                    photo.photo_url.startsWith("http")
-                      ? photo.photo_url
-                      : `http://localhost:3000/${photo.photo_url}`
+                    photo.startsWith("http")
+                      ? photo
+                      : `http://localhost:3000/${photo}`
                   }
                   alt={`Photo ${idx + 1}`}
                   className="w-24 h-24 object-cover rounded border"
                 />
+
               ))}
 
             </div>
           </div>
-
-
 
 
           {/* Bottom Buttons */}
@@ -514,7 +564,6 @@ const CompanyProfile: React.FC = () => {
         // view mode
 
         <CompanyProfileView profile={profile} onEdit={() => setEditMode(true)} />
-
 
       )}
     </div>

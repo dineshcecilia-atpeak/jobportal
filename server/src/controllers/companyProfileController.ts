@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import * as profileService from "../services/companyProfileService";
 import pool from "../db";
 
-
+// Get all company profiles
 export const getProfiles = async (_req: Request, res: Response) => {
   try {
     const profiles = await profileService.getProfiles();
@@ -12,32 +12,45 @@ export const getProfiles = async (_req: Request, res: Response) => {
     res.status(500).json({ message: "Internal Server Error" });
   }
 };
+
 export const getProfileById = async (req: Request, res: Response) => {
   const { id } = req.params;
 
   try {
-    const profileResult = await pool.query("SELECT * FROM company_profile WHERE company_id = $1", [id]);
+    const profileResult = await pool.query(
+      "SELECT * FROM company_profile WHERE company_id = $1",
+      [id]
+    );
 
     if (profileResult.rows.length === 0) {
       return res.status(404).json({ error: "Company not found" });
     }
 
+    const profile = profileResult.rows[0];
+
+    // Fetch company_photos
     const photoResult = await pool.query(
       "SELECT photo_url FROM company_photos WHERE company_id = $1",
       [id]
     );
+    profile.company_photos = photoResult.rows.map((row) => row.photo_url);
 
-    const profile = profileResult.rows[0];
-    profile.company_photos = photoResult.rows;
+    const profilePicResult = await pool.query(
+      "SELECT profile_pic_url FROM company_profile_pictures WHERE company_id = $1 ORDER BY uploaded_at DESC LIMIT 1",
+      [id]
+    );
+    if (profilePicResult.rows.length > 0) {
+      profile.profile_pic = profilePicResult.rows[0].profile_pic_url;
+    }
 
-    // ✨ Fix malformed JSON or comma-separated strings
+    // Normalize achievements
     if (typeof profile.achievements === "string") {
       try {
         profile.achievements = JSON.parse(profile.achievements);
       } catch {
-        profile.achievements = profile.achievements.split(",").map((item: string) =>
-          item.replace(/^["{]+|["}]+$/g, "").trim()
-        );
+        profile.achievements = profile.achievements
+          .split(",")
+          .map((item: string) => item.replace(/^["{]+|["}]+$/g, "").trim());
       }
     }
 
@@ -48,7 +61,7 @@ export const getProfileById = async (req: Request, res: Response) => {
   }
 };
 
-
+// Create new profile
 export const createProfile = async (req: Request, res: Response) => {
   try {
     const newProfile = await profileService.createProfile(req.body);
@@ -59,10 +72,11 @@ export const createProfile = async (req: Request, res: Response) => {
   }
 };
 
+// Update profile
 export const updateProfile = async (req: Request, res: Response) => {
   try {
     const companyId = parseInt(req.params.id);
-    console.log("Update Payload:", req.body); 
+    console.log("Update Payload:", req.body);
 
     const { industry_type } = req.body;
 
@@ -80,9 +94,7 @@ export const updateProfile = async (req: Request, res: Response) => {
   }
 };
 
-
-
-
+// Delete profile
 export const deleteProfile = async (req: Request, res: Response) => {
   try {
     const companyId = parseInt(req.params.id);
@@ -95,6 +107,7 @@ export const deleteProfile = async (req: Request, res: Response) => {
   }
 };
 
+// Search profiles
 export const searchProfiles = async (req: Request, res: Response) => {
   try {
     const term = req.query.q as string;

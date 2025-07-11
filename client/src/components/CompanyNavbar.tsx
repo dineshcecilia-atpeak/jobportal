@@ -4,6 +4,8 @@ import {
     PopoverTrigger,
     PopoverContent,
 } from "@/components/ui/popover";
+import { getProfilePicUrl } from "@/utils/imageUtils";
+
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { FaSearch } from 'react-icons/fa';
@@ -116,10 +118,15 @@ const CompanyNavbar: React.FC = () => {
                             <PopoverTrigger asChild>
                                 <Avatar className="w-10 h-10 cursor-pointer ring-2 ring-[#e09040] hover:ring-[#0097b2] transition duration-300">
                                     <AvatarImage
-                                        src={profileData.profile_pic}
+                                        src={getProfilePicUrl(profileData.profile_pic)}
                                         alt={profileData.company_name}
                                         className="object-cover"
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.src = "/default-company-logo.png"; // optional fallback
+                                        }}
                                     />
+
                                     <AvatarFallback className="bg-[#fcd9b3] text-[#e09040] font-semibold text-sm">
                                         {profileData.company_name
                                             .split(" ")

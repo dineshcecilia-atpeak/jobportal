@@ -1,3 +1,4 @@
+// File: OnboardingCompanyProfile.tsx
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -17,11 +18,8 @@ const initialFormData = {
   company_id: undefined,
   company_name: "",
   website: "",
-  total_employees: 0,
   industry_type: [] as string[],
   profile_pic: "",
-  cin_number: "",
-  gst_number: "",
   company_description: "",
   linkedin_url: "",
   twitter_url: "",
@@ -40,7 +38,6 @@ const OnboardingCompanyProfile: React.FC = () => {
   const [formData, setFormData] = useState(initialFormData);
   const [states, setStates] = useState<IState[]>([]);
   const [cities, setCities] = useState<ICity[]>([]);
-  const [photoInput, setPhotoInput] = useState("");
   const [loading, setLoading] = useState(false);
   const countries = Country.getAllCountries();
 
@@ -91,7 +88,9 @@ const OnboardingCompanyProfile: React.FC = () => {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]: name === "total_employees" ? parseInt(value) || 0 : value
+      [name]: name === "achievements"
+        ? value
+        : value
     }));
   };
 
@@ -103,8 +102,8 @@ const OnboardingCompanyProfile: React.FC = () => {
         ? formData.industry_type.split(",").map((i) => i.trim())
         : [],
     achievements: typeof formData.achievements === "string"
-      ? formData.achievements.split(",").map((a) => a.trim())
-      : [],
+      ? formData.achievements.split(",").map((a) => a.trim()).join(", ")
+      : "",
   });
 
   const saveDataToBackend = async (): Promise<number | undefined> => {
@@ -137,66 +136,12 @@ const OnboardingCompanyProfile: React.FC = () => {
     }
   };
 
-  const validateStep = () => {
-    if (step === 0 && !formData.company_name) {
-      alert("Please enter Company Name.");
-      return false;
-    }
-    if (step === 2 && (!formData.country || !formData.address)) {
-      alert("Please select Country and enter Address.");
-      return false;
-    }
-    return true;
-  };
-
-  const nextStep = async () => {
-    if (!validateStep()) return;
-    const id = await saveDataToBackend();
-    if (id) setStep((s) => Math.min(s + 1, 2));
-  };
-
-  const skipStep = async () => {
-    const id = await saveDataToBackend();
-    if (id) setStep((s) => Math.min(s + 1, 2));
-  };
-
-  const prevStep = () => setStep((s) => Math.max(s - 1, 0));
-
-  const finish = async () => {
-    if (!formData.company_name || !formData.country || !formData.address) {
-      alert("Please fill in required fields.");
-      return;
-    }
-    await saveDataToBackend();
-    alert("Profile onboarding complete!");
-    navigate(`/company/${formData.company_id}/profile`);
-  };
-
-  const addPhoto = () => {
-    if (photoInput.trim()) {
-      setFormData((prev) => ({
-        ...prev,
-        company_photos: [...prev.company_photos, photoInput.trim()],
-      }));
-      setPhotoInput("");
-    }
-  };
-
-  const removePhoto = (index: number) => {
-    const updated = [...formData.company_photos];
-    updated.splice(index, 1);
-    setFormData((prev) => ({ ...prev, company_photos: updated }));
-  };
-
   const uploadPhotos = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
 
     if (!formData.company_id) {
-      await saveDataToBackend();
-      if (!formData.company_id) {
-        alert("Company ID not available.");
-        return;
-      }
+      const id = await saveDataToBackend();
+      if (!id) return;
     }
 
     const data = new FormData();
@@ -229,6 +174,36 @@ const OnboardingCompanyProfile: React.FC = () => {
     }
   };
 
+  const nextStep = async () => {
+    const id = await saveDataToBackend();
+    if (id) setStep((s) => Math.min(s + 1, 2));
+  };
+
+  const prevStep = () => setStep((s) => Math.max(s - 1, 0));
+  const finish = async () => {
+    const id = await saveDataToBackend();
+    if (id) {
+      alert("Profile onboarding complete!");
+      navigate(`/company/${id}/profile`);
+    } else {
+      alert("Unable to complete onboarding.");
+    }
+  };
+  
+
+  const removeIndustry = (industry: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      industry_type: prev.industry_type.filter((i) => i !== industry),
+    }));
+  };
+
+  const removePhoto = (index: number) => {
+    const updated = [...formData.company_photos];
+    updated.splice(index, 1);
+    setFormData((prev) => ({ ...prev, company_photos: updated }));
+  };
+
   const renderStep = () => {
     switch (step) {
       case 0:
@@ -237,40 +212,51 @@ const OnboardingCompanyProfile: React.FC = () => {
             <h2 className="text-xl font-bold">Step 1: Company Basics</h2>
 
             <label className="block font-medium">Company Name</label>
-            <input name="company_name" placeholder="Company Name" className="w-full p-2 border rounded" value={formData.company_name} onChange={handleChange} />
+            <input
+              name="company_name"
+              className="w-full p-2 border rounded"
+              value={formData.company_name}
+              onChange={handleChange}
+            />
 
             <label className="block font-medium">Website</label>
-            <input name="website" placeholder="Website" className="w-full p-2 border rounded" value={formData.website} onChange={handleChange} />
-
-            <label className="block font-medium">Total Employees</label>
-            <input type="number" name="total_employees" placeholder="Total Employees" className="w-full p-2 border rounded" value={formData.total_employees} onChange={handleChange} />
+            <input
+              name="website"
+              className="w-full p-2 border rounded"
+              value={formData.website}
+              onChange={handleChange}
+            />
 
             <label className="block font-medium">Industry Type(s)</label>
-            <select className="w-full border p-2 rounded" value="" onChange={(e) => {
-              const selected = e.target.value;
-              if (selected && !formData.industry_type.includes(selected)) {
-                setFormData((prev) => ({
-                  ...prev,
-                  industry_type: [...prev.industry_type, selected],
-                }));
-              }
-            }}>
+            <select
+              className="w-full border p-2 rounded"
+              value=""
+              onChange={(e) => {
+                const selected = e.target.value;
+                if (selected && !formData.industry_type.includes(selected)) {
+                  setFormData((prev) => ({
+                    ...prev,
+                    industry_type: [...prev.industry_type, selected],
+                  }));
+                }
+              }}
+            >
               <option value="">-- Select Industry --</option>
-              {industryOptions.map((i) => (
-                <option key={i}>{i}</option>
-              ))}
+              {industryOptions
+                .filter((i) => !formData.industry_type.includes(i))
+                .map((i) => (
+                  <option key={i}>{i}</option>
+                ))}
             </select>
 
             <div className="flex flex-wrap gap-2 mt-2">
               {formData.industry_type.map((industry) => (
-                <span key={industry} className="bg-blue-100 text-blue-800 text-sm px-2 py-1 rounded-full flex items-center gap-1">
+                <span
+                  key={industry}
+                  className="bg-blue-100 text-blue-800 text-sm px-2 py-1 rounded-full flex items-center gap-1"
+                >
                   {industry}
-                  <button onClick={() =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      industry_type: prev.industry_type.filter((i) => i !== industry),
-                    }))
-                  }>&times;</button>
+                  <button onClick={() => removeIndustry(industry)}>&times;</button>
                 </span>
               ))}
             </div>
@@ -280,44 +266,122 @@ const OnboardingCompanyProfile: React.FC = () => {
       case 1:
         return (
           <div className="space-y-4">
-            <h2 className="text-xl font-bold">Step 2: Identity & Online Presence</h2>
+            <h2 className="text-xl font-bold">Step 2: Media & Social</h2>
 
-            <label className="block font-medium">Profile Picture URL</label>
-            <input name="profile_pic" placeholder="Profile Picture URL" className="w-full p-2 border rounded" value={formData.profile_pic} onChange={handleChange} />
-
-            <label className="block font-medium">CIN Number</label>
-            <input name="cin_number" placeholder="CIN Number" className="w-full p-2 border rounded" value={formData.cin_number} onChange={handleChange} />
-
-            <label className="block font-medium">GST Number</label>
-            <input name="gst_number" placeholder="GST Number" className="w-full p-2 border rounded" value={formData.gst_number} onChange={handleChange} />
-
-            <label className="block font-medium">Company Description</label>
-            <textarea name="company_description" placeholder="Company Description" rows={3} className="w-full p-2 border rounded" value={formData.company_description} onChange={handleChange} />
-
-            <label className="block font-medium">LinkedIn URL</label>
-            <input name="linkedin_url" placeholder="LinkedIn URL" className="w-full p-2 border rounded" value={formData.linkedin_url} onChange={handleChange} />
-
-            <label className="block font-medium">Twitter URL</label>
-            <input name="twitter_url" placeholder="Twitter URL" className="w-full p-2 border rounded" value={formData.twitter_url} onChange={handleChange} />
-
-            <label className="block font-medium">Upload Company Photos</label>
-
-            {/* Styled Upload Button */}
-            <label className="inline-block bg-blue-600 text-white px-4 py-2 rounded cursor-pointer hover:bg-blue-700">
-              Choose Files
-              <input type="file" multiple onChange={(e) => uploadPhotos(e.target.files)} className="hidden" />
+            <label className="inline-block px-4 py-2 bg-blue-600 text-white rounded cursor-pointer hover:bg-blue-700 w-max">
+              Choose Profile Picture
+              <input
+                type="file"
+                accept="image/*"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  
+                  if (!formData.company_id) {
+                    const id = await saveDataToBackend();
+                    if (!id) return;
+                  }
+                  
+                  const data = new FormData();
+                  data.append("profile_pic", file);
+                  
+                  try {
+                    await axios.post(
+                      `http://localhost:3000/api/profiles/${formData.company_id}/upload-profile-pic`,
+                      data,
+                      { headers: { "Content-Type": "multipart/form-data" } }
+                    );
+                  
+                    // ✅ Fetch updated profile
+                    const updated = await axios.get(`http://localhost:3000/api/profiles/${formData.company_id}`);
+                    setFormData((prev) => ({
+                      ...prev,
+                      ...updated.data,
+                      achievements: Array.isArray(updated.data.achievements)
+                        ? updated.data.achievements.join(", ")
+                        : (updated.data.achievements || ""),
+                      industry_type: Array.isArray(updated.data.industry_type)
+                        ? updated.data.industry_type
+                        : [],
+                      company_photos: updated.data.company_photos || [],
+                      profile_pic: updated.data.profile_pic || "", // ✅ updated profile pic
+                    }));
+                  
+                    toast.success("Profile picture uploaded!");
+                  } catch (err) {
+                    console.error("Profile picture upload failed", err);
+                    alert("Upload failed.");
+                  }
+                  
+                }}
+                className="hidden"
+              />
             </label>
 
-            <div className="flex gap-2 mt-2">
-              <input placeholder="Image URL" value={photoInput} onChange={(e) => setPhotoInput(e.target.value)} className="w-full p-2 border rounded" />
-              <button onClick={addPhoto} className="bg-blue-600 text-white px-3 rounded hover:bg-blue-700">Add from URL</button>
-            </div>
 
-            <div className="flex flex-wrap gap-3 mt-2">
+            {formData.profile_pic && (
+             <img
+             src={
+               formData.profile_pic.startsWith("http")
+                 ? formData.profile_pic
+                 : `http://localhost:3000/${formData.profile_pic}`
+             }
+             alt="Profile"
+             className="w-24 h-24 mt-2 rounded-full border object-cover"
+           />
+           
+            )}
+
+
+            <label className="block font-medium">Description</label>
+            <textarea
+              name="company_description"
+              className="w-full p-2 border rounded"
+              value={formData.company_description}
+              onChange={handleChange}
+            />
+
+            <label className="block font-medium">LinkedIn</label>
+            <input
+              name="linkedin_url"
+              className="w-full p-2 border rounded"
+              value={formData.linkedin_url}
+              onChange={handleChange}
+            />
+
+            <label className="block font-medium">Twitter</label>
+            <input
+              name="twitter_url"
+              className="w-full p-2 border rounded"
+              value={formData.twitter_url}
+              onChange={handleChange}
+            />
+
+            <label className="block font-medium">Upload Company Photos</label>
+            <label className="inline-block px-4 py-2 bg-green-600 text-white rounded cursor-pointer hover:bg-green-700 w-max">
+              Upload Company Photos
+              <input
+                type="file"
+                multiple
+                onChange={(e) => uploadPhotos(e.target.files)}
+                className="hidden"
+              />
+            </label>
+
+            <div className="flex flex-wrap gap-2 mt-3">
               {formData.company_photos.map((url, i) => (
                 <div key={i} className="relative w-24 h-24">
-                  <img src={url} className="w-full h-full object-cover border rounded" />
-                  <button onClick={() => removePhoto(i)} className="absolute top-0 right-0 bg-red-600 text-white px-1 rounded">×</button>
+                  <img
+                    src={url.startsWith("http") ? url : `http://localhost:3000/${url}`}
+                    alt={`Photo ${i + 1}`}
+                    className="w-full h-full object-cover rounded border"
+                  />
+                  <button
+                    className="absolute top-0 right-0 bg-red-600 text-white px-1 rounded"
+                    onClick={() => removePhoto(i)}
+                  >
+                    ×
+                  </button>
                 </div>
               ))}
             </div>
@@ -327,7 +391,7 @@ const OnboardingCompanyProfile: React.FC = () => {
       case 2:
         return (
           <div className="space-y-4">
-            <h2 className="text-xl font-bold">Step 3: Location & Achievements</h2>
+            <h2 className="text-xl font-bold">Step 3: Address & Achievements</h2>
 
             <label className="block font-medium">Country</label>
             <select
@@ -385,10 +449,7 @@ const OnboardingCompanyProfile: React.FC = () => {
               className="w-full p-2 border rounded"
               value={formData.city}
               onChange={(e) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  city: e.target.value,
-                }))
+                setFormData((prev) => ({ ...prev, city: e.target.value }))
               }
             >
               <option>Select City</option>
@@ -400,7 +461,6 @@ const OnboardingCompanyProfile: React.FC = () => {
             <label className="block font-medium">Address</label>
             <input
               name="address"
-              placeholder="Address"
               className="w-full p-2 border rounded"
               value={formData.address}
               onChange={handleChange}
@@ -409,7 +469,6 @@ const OnboardingCompanyProfile: React.FC = () => {
             <label className="block font-medium">Achievements</label>
             <input
               name="achievements"
-              placeholder="e.g. Best Startup 2024, Top Innovator"
               className="w-full p-2 border rounded"
               value={formData.achievements}
               onChange={handleChange}
@@ -417,28 +476,39 @@ const OnboardingCompanyProfile: React.FC = () => {
           </div>
         );
 
-
       default:
         return null;
     }
   };
 
   return (
-    <div className="max-w-xl mx-auto mt-10 p-6 border rounded-lg shadow-xl space-y-6 bg-white">
+    <div className="w-full max-w-6xl mx-auto mt-10 p-6 border rounded-lg shadow-xl space-y-6 bg-white">
       <div className="text-md font-semibold text-blue-700 mb-2">Progress: Step {step + 1} of 3</div>
       {renderStep()}
       <div className="flex justify-between pt-6">
         {step > 0 ? (
           <button disabled={loading} onClick={prevStep} className="px-4 py-2 border rounded hover:bg-gray-100">Back</button>
         ) : <div />}
-        <div className="flex gap-2">
-          <button disabled={loading} onClick={skipStep} className="px-4 py-2 border rounded text-gray-500 hover:bg-gray-50">Skip</button>
-          {step < 2 ? (
-            <button disabled={loading} onClick={nextStep} className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Next</button>
-          ) : (
-            <button disabled={loading} onClick={finish} className="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700">Finish</button>
-          )}
-        </div>
+       <div className="flex gap-2">
+  {step < 2 ? (
+    <button
+      disabled={loading}
+      onClick={nextStep}
+      className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+    >
+      Next
+    </button>
+  ) : (
+    <button
+      disabled={loading}
+      onClick={finish}
+      className="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+    >
+      Finish
+    </button>
+  )}
+</div>
+
       </div>
     </div>
   );
