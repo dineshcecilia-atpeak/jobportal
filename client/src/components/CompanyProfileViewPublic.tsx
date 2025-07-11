@@ -39,12 +39,12 @@ const CompanyProfileViewPublic: React.FC<Props> = ({ profile }) => {
       : `http://localhost:3000${profile.profile_pic}`
     : null;
 
-    const achievements = typeof profile.achievements === "string"
+  const achievements = typeof profile.achievements === "string"
     ? profile.achievements.split(",").map((ach) => ach.trim())
     : Array.isArray(profile.achievements)
       ? profile.achievements
       : [];
-  
+
   return (
     <section className="min-h-screen py-6 px-4">
       <div className="max-w-6xl mx-auto bg-white rounded-2xl shadow-lg overflow-hidden flex flex-col lg:flex-row">
@@ -148,15 +148,15 @@ const CompanyProfileViewPublic: React.FC<Props> = ({ profile }) => {
           </Card>
 
           {achievements.length > 0 && (
-  <div>
-    <h2 className="text-xl font-semibold mb-4 border-b pb-2">Achievements</h2>
-    <ul className="list-disc list-inside text-gray-800 space-y-1">
-      {achievements.map((achievement, i) => (
-        <li key={i}>{achievement}</li>
-      ))}
-    </ul>
-  </div>
-)}
+            <div>
+              <h2 className="text-xl font-semibold mb-4 border-b pb-2">Achievements</h2>
+              <ul className="list-disc list-inside text-gray-800 space-y-1">
+                {achievements.map((achievement, i) => (
+                  <li key={i}>{achievement}</li>
+                ))}
+              </ul>
+            </div>
+          )}
 
 
           {(profile.linkedin_url || profile.twitter_url) && (
