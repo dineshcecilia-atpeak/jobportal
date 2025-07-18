@@ -8,6 +8,7 @@ import CompanyStats from '../pages/CompanyStats';
 import PublicCompanyProfile from '../pages/PublicCompanyProfile'; 
 import OnboardingCompanyProfile from '../pages/OnboardingCompanyProfile'; 
 import LoginCompany from '../pages/LoginCompany';
+import HeadquarterProfilePage from "../pages/HeadquarterProfilePage";
 
 
 const MainAppRoutes: React.FC = () => {
@@ -23,6 +24,7 @@ const MainAppRoutes: React.FC = () => {
         <Route path="/company/:company_id" element={<PublicCompanyProfile />} />
         <Route path="/company/:company_id/onboarding" element={<OnboardingCompanyProfile />} />
         <Route path="/auth/company/login" element={<LoginCompany />} />
+        <Route path="/headquarter/:hqId" element={<HeadquarterProfilePage />} />
 
       </Routes>
     </Router>

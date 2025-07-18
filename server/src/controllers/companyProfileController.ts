@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import * as profileService from "../services/companyProfileService";
 import pool from "../db";
 
+
 // Get all company profiles
 export const getProfiles = async (_req: Request, res: Response) => {
   try {
@@ -116,5 +117,40 @@ export const searchProfiles = async (req: Request, res: Response) => {
   } catch (err) {
     console.error("Error searching profiles:", err);
     res.status(500).json({ message: "Internal Server Error" });
+  }
+};
+
+export const getBranchesForHeadquarter = async (req: Request, res: Response) => {
+  const { hqId } = req.params;
+
+  try {
+const branches = await profileService.getBranchesForHeadquarter(Number(hqId));
+    res.status(200).json(branches);
+  } catch (error) {
+    console.error("Error fetching branches for HQ:", error);
+    res.status(500).json({ error: "Failed to fetch branches" });
+  }
+};
+
+
+export const updateBranchStatus = async (req: Request, res: Response) => {
+  const { hqId, branchName, status } = req.body;
+
+  console.log("Received Payload:", req.body);
+
+  if (!hqId || !branchName || !status) {
+    return res.status(400).json({ message: "hqId, branchName, and status are required" });
+  }
+
+  try {
+    const updatedCount = await profileService.updateBranchStatus(hqId, branchName, status);
+    if (updatedCount === 0) {
+      return res.status(404).json({ message: "Branch not found" });
+    }
+
+    res.status(200).json({ message: "Branch status updated successfully" });
+  } catch (err) {
+    console.error("Error updating branch status:", err);
+    res.status(500).json({ message: "Failed to update branch status" });
   }
 };

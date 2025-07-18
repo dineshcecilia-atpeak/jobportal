@@ -9,6 +9,7 @@ interface CompanyProfile {
     company_id: number;
     company_name: string;
     branch_name?: string;
+    branch_status?: string;  
     industry_type: string[];
     profile_pic?: string;
     website: string;
@@ -90,6 +91,11 @@ const CompanyProfileView: React.FC<Props> = ({ profile, onEdit }) => {
                             <p className="text-blue-100">{profile.address}</p>
                         </div>
                         <div>
+                            <h3 className="font-semibold text-base mb-1">Branch</h3>
+                            <p className="text-white">{profile.branch_name}</p>
+                        </div>
+
+                        <div>
                             <h3 className="font-semibold text-base mb-1">Industry Type</h3>
                             <p className="text-blue-100">{profile.industry_type?.join(" / ")}</p>
                         </div>
@@ -120,13 +126,8 @@ const CompanyProfileView: React.FC<Props> = ({ profile, onEdit }) => {
                     {/* Company Name Header */}
                     <div data-aos="fade-down">
                         <h1 className="text-3xl font-bold text-gray-800 mb-1">
-                            {profile.company_name}
+                            {profile.company_name} – {profile.branch_name || "Branch"}
                         </h1>
-                        {profile.branch_name && (
-                            <p className="text-sm text-gray-500 mb-2">Branch: {profile.branch_name}</p>
-                        )}
-
-
                         <p className="text-sm text-gray-500 mb-4">
                             {profile.city}, {profile.state}, {profile.country}
                         </p>
@@ -164,7 +165,7 @@ const CompanyProfileView: React.FC<Props> = ({ profile, onEdit }) => {
                             <Card className="lg:col-span-1 p-4 sm:p-5 md:p-6 shadow-lg hover:shadow-xl transition rounded-xl space-y-6" data-aos="fade-left">
                                 {/* Location */}
                                 <div>
-                                    <h2 className="text-xl font-semibold mb-4 border-b pb-2">Location</h2>
+                                    <h2 className="text-xl font-semibold mb-4 border-b pb-2">Office Location</h2>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div>
                                             <h3 className="font-semibold">City</h3>
@@ -266,7 +267,7 @@ const CompanyProfileView: React.FC<Props> = ({ profile, onEdit }) => {
                         <div data-aos="fade-up">
                             {profile.company_photos && profile.company_photos.length > 0 ? (
                                 <>
-                                    <h2 className="text-2xl font-semibold mb-6">Company Photos</h2>
+                                    <h2 className="text-2xl font-semibold mb-6">Office Gallery</h2>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                                         {profile.company_photos.map((photo, index) => (
                                             <img

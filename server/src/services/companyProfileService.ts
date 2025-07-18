@@ -182,3 +182,67 @@ export const searchProfiles = async (term: string): Promise<CompanyProfile[]> =>
   );
   return rows;
 };
+
+export const getBranchesForHeadquarter = async (hqId: number) => {
+  // Get all company_ids mapped to this headquarter
+  const hqResult = await query(
+    "SELECT company_id FROM hq_branch_map WHERE hq_id = $1",
+    [hqId]
+  );
+
+  if (hqResult.rows.length === 0) return [];
+
+  const companyIds = hqResult.rows.map((row) => row.company_id);
+
+  // Fetch profiles of all those branches
+  const branchesResult = await query(
+    `SELECT * FROM company_profile WHERE company_id = ANY($1)`,
+    [companyIds]
+  );
+
+  return branchesResult.rows.map((row) => ({
+    name: row.branch_name || "Unnamed Branch",
+    status: row.branch_status || "pending",
+    details: {
+      branch_name: row.branch_name,
+      company_name: row.company_name,
+      manager_name: row.manager_name,
+      company_description: row.company_description,
+      address: row.address,
+      city: row.city,
+      state: row.state,
+      contact_number: row.contact_number,
+      contact_email: row.contact_email,
+      website: row.website,
+      linkedin_url: row.linkedin_url,
+      twitter_url: row.twitter_url,
+    },
+  }));
+};
+
+
+export const updateBranchStatus = async (
+  hqId: number,
+  branchName: string,
+  status: string
+): Promise<number> => {
+  // Find all company_ids linked to this headquarter
+  const hqResult = await query(
+    "SELECT company_id FROM hq_branch_map WHERE hq_id = $1",
+    [hqId]
+  );
+
+  if (hqResult.rows.length === 0) return 0;
+
+  const companyIds = hqResult.rows.map(row => row.company_id);
+
+  // Update branch_status for the branch with matching company_id and branch_name
+  const result = await query(
+    `UPDATE company_profile
+     SET branch_status = $1, updated_at = NOW()
+     WHERE company_id = ANY($2) AND branch_name = $3`,
+    [status, companyIds, branchName]
+  );
+
+  return result.rowCount;
+};

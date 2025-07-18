@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 
 interface CompanyProfile {
   company_id: number;
+   branch_status?: string;  
   company_name: string;
   branch_name?: string;
   industry_type: string[];

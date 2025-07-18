@@ -10,7 +10,8 @@ export interface CompanyProfile {
   twitter_url?: string;
   created_at?: string;
   updated_at?: string;
-
+  branch_status?: string;  
+  
   // Location & Contact
   country?: string;
   state?: string;

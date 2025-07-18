@@ -29,6 +29,7 @@ const initialFormData = {
   address: "",
   achievements: "",
   company_photos: [] as string[],
+  branch_name: "",
 };
 
 const OnboardingCompanyProfile: React.FC = () => {
@@ -189,7 +190,7 @@ const OnboardingCompanyProfile: React.FC = () => {
       alert("Unable to complete onboarding.");
     }
   };
-  
+
 
   const removeIndustry = (industry: string) => {
     setFormData((prev) => ({
@@ -218,6 +219,14 @@ const OnboardingCompanyProfile: React.FC = () => {
               value={formData.company_name}
               onChange={handleChange}
             />
+            <label className="block font-medium">Branch Name</label>
+            <input
+              name="branch_name"
+              className="w-full p-2 border rounded"
+              value={formData.branch_name}
+              onChange={handleChange}
+            />
+
 
             <label className="block font-medium">Website</label>
             <input
@@ -276,22 +285,22 @@ const OnboardingCompanyProfile: React.FC = () => {
                 onChange={async (e) => {
                   const file = e.target.files?.[0];
                   if (!file) return;
-                  
+
                   if (!formData.company_id) {
                     const id = await saveDataToBackend();
                     if (!id) return;
                   }
-                  
+
                   const data = new FormData();
                   data.append("profile_pic", file);
-                  
+
                   try {
                     await axios.post(
                       `http://localhost:3000/api/profiles/${formData.company_id}/upload-profile-pic`,
                       data,
                       { headers: { "Content-Type": "multipart/form-data" } }
                     );
-                  
+
                     // ✅ Fetch updated profile
                     const updated = await axios.get(`http://localhost:3000/api/profiles/${formData.company_id}`);
                     setFormData((prev) => ({
@@ -306,13 +315,13 @@ const OnboardingCompanyProfile: React.FC = () => {
                       company_photos: updated.data.company_photos || [],
                       profile_pic: updated.data.profile_pic || "", // ✅ updated profile pic
                     }));
-                  
+
                     toast.success("Profile picture uploaded!");
                   } catch (err) {
                     console.error("Profile picture upload failed", err);
                     alert("Upload failed.");
                   }
-                  
+
                 }}
                 className="hidden"
               />
@@ -320,16 +329,16 @@ const OnboardingCompanyProfile: React.FC = () => {
 
 
             {formData.profile_pic && (
-             <img
-             src={
-               formData.profile_pic.startsWith("http")
-                 ? formData.profile_pic
-                 : `http://localhost:3000/${formData.profile_pic}`
-             }
-             alt="Profile"
-             className="w-24 h-24 mt-2 rounded-full border object-cover"
-           />
-           
+              <img
+                src={
+                  formData.profile_pic.startsWith("http")
+                    ? formData.profile_pic
+                    : `http://localhost:3000/${formData.profile_pic}`
+                }
+                alt="Profile"
+                className="w-24 h-24 mt-2 rounded-full border object-cover"
+              />
+
             )}
 
 
@@ -489,25 +498,25 @@ const OnboardingCompanyProfile: React.FC = () => {
         {step > 0 ? (
           <button disabled={loading} onClick={prevStep} className="px-4 py-2 border rounded hover:bg-gray-100">Back</button>
         ) : <div />}
-       <div className="flex gap-2">
-  {step < 2 ? (
-    <button
-      disabled={loading}
-      onClick={nextStep}
-      className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-    >
-      Next
-    </button>
-  ) : (
-    <button
-      disabled={loading}
-      onClick={finish}
-      className="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700"
-    >
-      Finish
-    </button>
-  )}
-</div>
+        <div className="flex gap-2">
+          {step < 2 ? (
+            <button
+              disabled={loading}
+              onClick={nextStep}
+              className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+            >
+              Next
+            </button>
+          ) : (
+            <button
+              disabled={loading}
+              onClick={finish}
+              className="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+            >
+              Finish
+            </button>
+          )}
+        </div>
 
       </div>
     </div>
