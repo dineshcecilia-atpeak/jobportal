@@ -30,10 +30,17 @@ type CompanyProfile = {
   company_id: string;
   company_name: string;
   company_description: string;
-  profile_pic: string;
+  profile_pic?: string;
   industry_type: string[];
   city: string;
   state: string;
+  linkedin_url?: string;
+  twitter_url?: string;
+};
+
+const getProfilePicUrl = (url: string) => {
+  if (!url) return "/default-profile.png";
+  return url.startsWith("http") ? url : `http://localhost:3000${url}`;
 };
 
 const interviews = [
@@ -55,26 +62,47 @@ const CompanyHeroSection = () => {
   const [selectedInterview, setSelectedInterview] = useState<any | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [profile, setProfile] = useState<CompanyProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     AOS.init({ duration: 800, once: true });
 
+    const companyId = Number(localStorage.getItem("company_id")) || 1;
+
     const fetchProfile = async () => {
       try {
-        const res = await fetch("http://localhost:3000/api/profiles/1");
+        setLoading(true);
+        setError("");
+        const res = await fetch(`http://localhost:3000/api/profiles/${companyId}`);
+        if (!res.ok) throw new Error("Network response was not ok");
         const data = await res.json();
+
+        // Normalize industry_type to always be an array
+        if (!Array.isArray(data.industry_type)) {
+          data.industry_type = data.industry_type ? [data.industry_type] : [];
+        }
+
         setProfile(data);
       } catch (err) {
+        setError("Failed to load profile.");
         console.error("Failed to fetch profile:", err);
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchProfile();
   }, []);
 
-  if (!profile) {
+  if (loading)
     return <div className="text-center p-10 text-gray-500">Loading profile...</div>;
-  }
+
+  if (error)
+    return <div className="text-center p-10 text-red-500">{error}</div>;
+
+  if (!profile)
+    return <div className="text-center p-10 text-gray-500">No profile found.</div>;
 
   const calculateCompleteness = (profile: CompanyProfile): number => {
     let filled = 0;
@@ -88,7 +116,7 @@ const CompanyHeroSection = () => {
     return Math.round((filled / total) * 100);
   };
 
-  const completeness = profile ? calculateCompleteness(profile) : 0;
+  const completeness = calculateCompleteness(profile);
 
   return (
     <section className="bg-white min-h-screen py-10 px-4">
@@ -106,16 +134,23 @@ const CompanyHeroSection = () => {
           {/* Profile Card */}
           <Card className="p-6 text-center md:col-span-1 shadow-md" data-aos="fade-right">
             <CardContent className="p-0">
-              <div className="relative mb-6">
+              <div className="relative mb-6 flex justify-center">
                 <img
-                  src={profile.profile_pic}
+                  src={getProfilePicUrl(profile.profile_pic)}
                   alt="Company Logo"
-                  className="w-20 h-20 rounded-full border-4 border-white shadow-md mx-auto -mt-12 bg-white object-cover"
+                  className="w-24 h-24 rounded-full border-4 border-white shadow-md object-cover"
                 />
               </div>
+
               <h2 className="text-lg font-semibold text-gray-800">{profile.company_name}</h2>
-              <p className="text-sm text-gray-600">{profile.industry_type.join(", ")}</p>
-              <p className="text-xs text-gray-500">{profile.city}, {profile.state}</p>
+              <p className="text-sm text-gray-600">
+                {profile.industry_type?.length
+                  ? profile.industry_type.join(", ")
+                  : "Industry info not available"}
+              </p>
+              <p className="text-xs text-gray-500">
+                {profile.city}, {profile.state}
+              </p>
 
               <div className="mt-4 space-y-2 text-sm text-gray-700">
                 <div className="flex justify-between">
@@ -129,9 +164,24 @@ const CompanyHeroSection = () => {
               </div>
 
               <ul className="mt-6 space-y-3 text-left text-sm text-gray-700">
-                <li><a href="/saved-items" className="hover:text-[#0097b2]">Saved Items</a></li>
-                <li><a href="/events" className="hover:text-[#0097b2]">Events</a></li>
-                <li><a href={`/company/profile/${profile.company_id}`} className="hover:text-[#0097b2]">View profile</a></li>
+                <li>
+                  <a href="/saved-items" className="hover:text-[#0097b2]">
+                    Saved Items
+                  </a>
+                </li>
+                <li>
+                  <a href="/events" className="hover:text-[#0097b2]">
+                    Events
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`/company/profile/${profile.company_id}`}
+                    className="hover:text-[#0097b2]"
+                  >
+                    View profile
+                  </a>
+                </li>
               </ul>
 
               <div className="mt-6">
@@ -145,23 +195,33 @@ const CompanyHeroSection = () => {
           </Card>
 
           {/* Main Section */}
-          <main className="col-span-1 md:col-span-2 bg-white p-8 rounded-xl shadow-md" data-aos="fade-up">
+          <main
+            className="col-span-1 md:col-span-2 bg-white p-8 rounded-xl shadow-md"
+            data-aos="fade-up"
+          >
             <img
               src={hiringBanner}
               alt="Hiring Illustration"
               className="w-full h-48 object-cover rounded-xl mb-6"
             />
-            <h1 className="text-base md:text-lg font-bold text-gray-900 mb-2">Manage Your Hiring Seamlessly</h1>
+            <h1 className="text-base md:text-lg font-bold text-gray-900 mb-2">
+              Manage Your Hiring Seamlessly
+            </h1>
             <p className="text-gray-600 mb-4">
-              Post jobs, track applicants, manage interviews, and review profiles—all in one platform.
+              Post jobs, track applicants, manage interviews, and review profiles—all
+              in one platform.
             </p>
-            <Button className="!bg-[#0097b2] !hover:bg-[#007d94] !text-white !px-6 !mb-6">+ Post New Job</Button>
+            <Button className="!bg-[#0097b2] !hover:bg-[#007d94] !text-white !px-6 !mb-6">
+              + Post New Job
+            </Button>
             {/* Recruiter Tip */}
             <div className="relative bg-yellow-50 border-l-4 border-yellow-400 text-yellow-800 p-4 rounded-lg shadow-sm">
               <p className="font-semibold text-sm">🎯 Recruiter Tip</p>
-              <p className="text-sm mt-1 animate-pulse">“Interviews scheduled early in the week have higher acceptance rates.”</p>
+              <p className="text-sm mt-1 animate-pulse">
+                “Interviews scheduled early in the week have higher acceptance rates.”
+              </p>
             </div>
-            <br></br>
+            <br />
             {/* Search */}
             <div className="flex justify-center mb-10">
               <Popover>
@@ -216,25 +276,38 @@ const CompanyHeroSection = () => {
           </main>
 
           {/* Right Panel */}
-          <div className="hidden lg:flex flex-col gap-6 md:col-span-1" data-aos="fade-left">
+          <div
+            className="hidden lg:flex flex-col gap-6 md:col-span-1"
+            data-aos="fade-left"
+          >
             {/* Today’s Updates */}
             <Card className="p-6 shadow-md">
               <CardContent className="p-0 space-y-6">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-800 mb-4">Today’s Updates</h3>
+                  <h3 className="text-lg font-semibold text-gray-800 mb-4">
+                    Today’s Updates
+                  </h3>
                   <ul className="space-y-3 text-sm text-gray-700">
-                    <li className="flex items-center gap-2"><AiOutlineFlag className="text-blue-600" /> 4 new applicants for “UI Designer” (UK)</li>
-                    <li className="flex items-center gap-2"><AiOutlineVideoCamera className="text-purple-600" /> Interview at 2:30 PM with Priya R.</li>
-                    <li className="flex items-center gap-2"><AiOutlineGlobal className="text-green-600" /> Job post expiring soon: “React Developer”</li>
-                    <li className="flex items-center gap-2"><AiOutlineUser className="text-gray-700" /> 2 applicants reviewed internally</li>
+                    <li className="flex items-center gap-2">
+                      <AiOutlineFlag className="text-blue-600" /> 4 new applicants for “UI Designer” (UK)
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <AiOutlineVideoCamera className="text-purple-600" /> Interview at 2:30 PM with Priya R.
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <AiOutlineGlobal className="text-green-600" /> Job post expiring soon: “React Developer”
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <AiOutlineUser className="text-gray-700" /> 2 applicants reviewed internally
+                    </li>
                   </ul>
                   <hr className="my-4" />
-                  <p className="text-sm text-gray-500">Last synced: <span className="text-gray-800 font-medium">5 mins ago</span></p>
+                  <p className="text-sm text-gray-500">
+                    Last synced: <span className="text-gray-800 font-medium">5 mins ago</span>
+                  </p>
                 </div>
               </CardContent>
             </Card>
-
-
 
             {/* Interview Calendar */}
             <Card className="p-6 shadow-md">
@@ -274,9 +347,22 @@ const CompanyHeroSection = () => {
                           {selectedInterview.title}
                         </DialogTitle>
                         <DialogDescription className="space-y-2 mt-2 text-gray-700">
-                          <p><strong>Date:</strong> {selectedInterview.date.toDateString()}</p>
-                          <p><strong>Time:</strong> {selectedInterview.time}</p>
-                          <p><strong>Zoom:</strong> <a href={selectedInterview.zoom} target="_blank" className="text-blue-600 underline">Join</a></p>
+                          <p>
+                            <strong>Date:</strong> {selectedInterview.date.toDateString()}
+                          </p>
+                          <p>
+                            <strong>Time:</strong> {selectedInterview.time}
+                          </p>
+                          <p>
+                            <strong>Zoom:</strong>{" "}
+                            <a
+                              href={selectedInterview.zoom}
+                              target="_blank"
+                              className="text-blue-600 underline"
+                            >
+                              Join
+                            </a>
+                          </p>
                         </DialogDescription>
                       </>
                     ) : (

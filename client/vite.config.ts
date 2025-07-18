@@ -13,7 +13,7 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/api": "http://localhost:3000", // 👈 This is the important part
+      "/api": "http://localhost:3000", 
     },
   },
 });

@@ -118,22 +118,18 @@ const CompanyNavbar: React.FC = () => {
                             <PopoverTrigger asChild>
                                 <Avatar className="w-10 h-10 cursor-pointer ring-2 ring-[#e09040] hover:ring-[#0097b2] transition duration-300">
                                     <AvatarImage
-                                        src={
-                                            profileData.profile_pic
-                                                ? getProfilePicUrl(profileData.profile_pic)
-                                                : "/default-company-logo.png"
-                                        }
+                                        src={getProfilePicUrl(profileData.profile_pic)}
                                         alt={profileData.company_name}
                                         className="object-cover"
                                         onError={(e) => {
                                             e.currentTarget.onerror = null;
-                                            e.currentTarget.src = "/default-company-logo.png";
+                                            e.currentTarget.src = "/default-company-logo.png"; // optional fallback
                                         }}
                                     />
 
                                     <AvatarFallback className="bg-[#fcd9b3] text-[#e09040] font-semibold text-sm">
                                         {profileData.company_name
-                                            ?.split(" ")
+                                            .split(" ")
                                             .map((n: string) => n[0])
                                             .join("")
                                             .toUpperCase()}
